@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const { createNotification } = require('../utils/notify');
 const { validateCoupon, markCouponUsed } = require('../utils/coupons');
+const { sendNewOrderAlert } = require('../utils/order-alert');
 
 function stripId(doc) { const obj = doc.toObject ? doc.toObject() : { ...doc }; delete obj._id; return obj; }
 
@@ -90,6 +91,9 @@ async function createOrder(req, res, next) {
       storeProfitTotal: parseFloat(body.storeProfitTotal) || 0,
       systemCommission: parseFloat(body.systemCommission) || 5,
     });
+
+    // Alert the owner without delaying the order response.
+    sendNewOrderAlert(order).catch(() => {});
 
     // State 3: notify the customer that their order is on its way.
     if (userId) {
