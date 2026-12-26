@@ -17,6 +17,7 @@ import { unitPriceAfterDiscount } from '../../core/utils/pricing.util';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { LocalizePipe } from '../../shared/pipes/localize.pipe';
 import { TranslationService } from '../../core/services/translation.service';
+import { AlertService } from '../../core/services/alert.service';
 import { EgpCurrencyPipe } from '../../shared/pipes/egp-currency.pipe';
 import { TrustPanelComponent } from '../../shared/components/trust-panel/trust-panel.component';
 
@@ -43,6 +44,7 @@ const FAR_GOVERNORATES_EN = [
 })
 export class CheckoutComponent implements OnDestroy {
   translationService = inject(TranslationService);
+  private alertService = inject(AlertService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
@@ -336,7 +338,43 @@ export class CheckoutComponent implements OnDestroy {
 
   async onSubmit(): Promise<void> {
     if (this.checkoutForm.invalid) {
-      this.checkoutForm.markAllAsTouched();
+      const invalidControlNames = ['fullName', 'phone', 'governorate', 'city', 'address'] as const;
+      const invalidControlName = invalidControlNames.find(name => this.checkoutForm.get(name)?.invalid);
+
+      if (!invalidControlName) {
+        this.checkoutForm.markAllAsTouched();
+        return;
+      }
+
+      const invalidControl = this.checkoutForm.get(invalidControlName)!;
+      const messageKey = invalidControlName === 'phone'
+        ? (invalidControl.hasError('required') ? 'checkout.missing_phone' : 'checkout.invalid_phone')
+        : {
+            fullName: 'checkout.missing_full_name',
+            governorate: 'checkout.missing_governorate',
+            city: 'checkout.missing_city',
+            address: 'checkout.missing_address',
+          }[invalidControlName];
+
+      this.alertService.toast({
+        icon: 'warning',
+        title: this.translationService.translate(messageKey),
+      });
+      invalidControl.markAsTouched();
+
+      if (!this.showForm) {
+        this.showForm = true;
+        this.showAddressList = false;
+        this.cdr.markForCheck();
+      }
+
+      if (typeof document !== 'undefined') {
+        setTimeout(() => {
+          const element = document.querySelector<HTMLElement>('[formControlName="' + invalidControlName + '"]');
+          element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          element?.focus({ preventScroll: true });
+        });
+      }
       return;
     }
 

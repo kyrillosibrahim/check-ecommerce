@@ -6,6 +6,27 @@
   }
 }
 
+// ═══ Read-only panels (order summary + trust) ═══
+// Tinted darker than the white form cards so shoppers can tell what they fill in from what they only read.
+:host {
+  --sz-readonly-bg: #E2E8EE;
+  --sz-input-bg: #fff;
+}
+
+:host-context([data-bs-theme="dark"]) {
+  --sz-readonly-bg: #141C25;
+  --sz-input-bg: var(--sz-bg-secondary);
+}
+
+.sz-readonly-card {
+  background-color: var(--sz-readonly-bg);
+  border: 1px solid var(--sz-border-color);
+}
+
+.sz-readonly-trust ::ng-deep .sz-trust-body {
+  background-color: var(--sz-readonly-bg);
+}
+
 /* ═════════ Mobile sticky checkout bar ═════════ */
 @media (max-width: 767.98px) {
   :host {
@@ -191,7 +212,7 @@
 .form-control,
 .form-select {
   font-size: 0.85rem;
-  background-color: var(--sz-bg-secondary);
+  background-color: var(--sz-input-bg);
   border-color: var(--sz-border-color);
   color: var(--sz-text-primary);
 }
@@ -481,6 +502,7 @@
 }
 
 .sz-summary-image {
+  background-color: #fff;
   width: 60px;
   height: 60px;
   object-fit: contain;
