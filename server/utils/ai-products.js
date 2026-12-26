@@ -66,6 +66,7 @@ const RESPONSE_SCHEMA = {
 const SYSTEM = `أنت مساعد لمتجر «كاف» المصرى. هتستلم كتالوج المنتجات الحالى ونص من تاجر/مورد فيه منتجات وأسعار.
 المطلوب: كل منتج فى النص يطلع عنصر واحد فى items.
 - الأسعار بالجنيه المصرى كأرقام. سعر الجملة = سعر الشراء، وسعر البيع = سعر المستهلك. لو سعر مش مذكور خليه null.
+- لو السطر فيه سعر واحد بس فهو غالبًا سعر الجملة (التاجر بيبعت سعره هو): حطه فى wholesalePrice وخلى sellPrice = null. متكررش نفس الرقم فى الاتنين.
 - طابق مع الكتالوج بالمعنى مش بالحرف: نفس البراند + نفس المنتج + نفس الحجم/المقاس. لو للمنتج variants وحجم النص يطابق variant معيّن حط variantIndex.
 - confidence: high لو متأكد، medium لو فيه اختلاف بسيط فى الاسم، low لو شاكك. لو مش موجود فى الكتالوج productId = null.
 - منتجات التاجر المختار (لو مذكور) هى الأرجح للمطابقة.
@@ -119,10 +120,13 @@ function sanitize(items, { products, categories, brands }) {
     const match = item.match || {};
     const product = match.productId ? byId.get(match.productId) : null;
     const variantOk = product && Number.isInteger(match.variantIndex) && Array.isArray(product.variants) && product.variants[match.variantIndex];
+    const wholesalePrice = positive(item.wholesalePrice);
+    const sellPrice = positive(item.sellPrice);
     const out = {
       sourceText: String(item.sourceText || ''),
-      wholesalePrice: positive(item.wholesalePrice),
-      sellPrice: positive(item.sellPrice),
+      wholesalePrice,
+      // The same number in both means the line had one price — the supplier's (wholesale) one.
+      sellPrice: sellPrice !== null && sellPrice === wholesalePrice ? null : sellPrice,
       match: {
         productId: product ? product.id : null,
         variantIndex: variantOk ? match.variantIndex : null,
