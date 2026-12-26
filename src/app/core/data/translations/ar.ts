@@ -494,6 +494,7 @@ export const AR_TRANSLATIONS: Record<string, string> = {
   'watch.empty': 'لا توجد فيديوهات حالياً',
   'watch.unmute': 'تشغيل الصوت',
   'watch.mute': 'كتم الصوت',
+  'watch.loading': 'جارِ التحميل',
 
   // ── 404 Page ──
   'not_found.title': 'الصفحة غير موجودة',

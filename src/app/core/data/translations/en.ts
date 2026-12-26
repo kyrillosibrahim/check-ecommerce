@@ -494,6 +494,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'watch.empty': 'No videos available right now',
   'watch.unmute': 'Turn sound on',
   'watch.mute': 'Mute sound',
+  'watch.loading': 'Loading',
 
   // ── 404 Page ──
   'not_found.title': 'Page Not Found',

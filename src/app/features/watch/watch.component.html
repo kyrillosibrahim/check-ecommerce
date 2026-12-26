@@ -4,19 +4,31 @@
       <video
         #slideVideo
         [src]="item.video"
-        [attr.poster]="item.poster"
-        [attr.preload]="$index === 0 ? 'auto' : 'metadata'"
+        [attr.poster]="$index <= activeIndex() + 2 ? item.poster : null"
+        [attr.preload]="$index === 0 ? 'auto' : 'none'"
         muted
         loop
         playsinline
+        (playing)="setPlaying($index, true)"
+        (waiting)="setPlaying($index, false)"
+        (stalled)="setPlaying($index, false)"
       ></video>
+      @if ($index === activeIndex() && !playing().has($index)) {
+        <div class="watch-loader" role="status" [attr.aria-label]="'watch.loading' | translate">
+          <span class="watch-spinner"></span>
+        </div>
+      }
       @if (productFor(item); as p) {
         <app-video-product-card class="watch-product" [product]="p" />
       }
     </div>
   }
 
-  @if (items.length === 0) {
+  @if (!loaded()) {
+    <div class="watch-loader watch-loader--page" role="status" [attr.aria-label]="'watch.loading' | translate">
+      <span class="watch-spinner"></span>
+    </div>
+  } @else if (items.length === 0) {
     <div class="watch-empty">
       <i class="bi bi-camera-video-off"></i>
       <p>{{ 'watch.empty' | translate }}</p>

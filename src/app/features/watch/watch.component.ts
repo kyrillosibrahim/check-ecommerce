@@ -43,6 +43,12 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
   /** Products linked from the videos, keyed by id (filled after one batch request) */
   products = signal<Map<string, IProduct>>(new Map());
   private observer?: IntersectionObserver;
+  /** True once settings arrived — until then the page shows a loader, not the empty state */
+  loaded = signal(false);
+  /** Slide currently in view; drives the loader and which posters get fetched */
+  activeIndex = signal(0);
+  /** Slides that are actually playing (not buffering) */
+  playing = signal<Set<number>>(new Set());
 
   private readonly SOUND_KEY = 'kaf-watch-sound';
   /** Whether the feed is muted. Starts from the saved preference (sound on by default). */
@@ -65,7 +71,7 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.router.navigate(['/']);
       return;
     }
-    this.settingsService.getSettings().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(settings => {
+    this.settingsService.getSettings().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: settings => {
       this.items = (settings.naturalProducts || [])
         .filter(i => i?.video && this.isVideo(i.video))
         .map(i => ({
@@ -74,10 +80,14 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
           link: i.link,
           productId: productIdFromLink(i.link),
         }));
+      this.loaded.set(true);
       this.cdr.markForCheck();
-      queueMicrotask(() => this.setupObserver());
       this.loadProducts();
-    });
+    }, error: () => {
+      // Settings failed — show the empty state instead of an endless loader
+      this.loaded.set(true);
+      this.cdr.markForCheck();
+    } });
   }
 
   /** One request for every product linked from the feed; on failure the videos just show without cards. */
@@ -112,6 +122,9 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.setupObserver();
+    // Settings usually arrive after the first render (direct load / refresh): wire up
+    // playback once the slides actually exist, not before — otherwise nothing ever plays.
+    this.videos?.changes.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.setupObserver());
   }
 
   ngOnDestroy(): void {
@@ -134,6 +147,8 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.7) {
           v.playsInline = true;
           v.muted = this.muted();
+          const idx = this.videos?.toArray().findIndex(ref => ref.nativeElement === v) ?? -1;
+          if (idx >= 0) this.activeIndex.set(idx);
           this.preloadNext(v);
           const r = v.play();
           // Browsers block autoplay WITH sound — if that's why play() failed,
@@ -171,6 +186,13 @@ export class WatchComponent implements OnInit, AfterViewInit, OnDestroy {
         }
       });
     }
+  }
+
+  setPlaying(index: number, isPlaying: boolean): void {
+    if (this.playing().has(index) === isPlaying) return;
+    const next = new Set(this.playing());
+    if (isPlaying) next.add(index); else next.delete(index);
+    this.playing.set(next);
   }
 
   /** Warm up the next slide's video while the current one plays, to avoid a buffering gap. */
