@@ -1,6 +1,7 @@
 const { uploadFile, deleteFile } = require('../utils/cloudinary.util');
 const Settings = require('../models/Settings');
 const Product = require('../models/Product');
+const { PUBLIC_FILTER } = require('../utils/product-visibility');
 const Brand = require('../models/Brand');
 const { cacheGet, cacheSet, cacheClear, MIN, HOUR } = require('../utils/cache.util');
 
@@ -93,7 +94,7 @@ exports.getHomeProducts = async (_req, res) => {
       return res.json([]);
     }
 
-    const products = await Product.find({ id: { $in: productIds } }, { __v: 0 }).lean();
+    const products = await Product.find({ id: { $in: productIds }, ...PUBLIC_FILTER }, { __v: 0 }).lean();
     const productMap = new Map(products.map(p => [p.id, p]));
 
     const seen = new Set();

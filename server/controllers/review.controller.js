@@ -1,5 +1,6 @@
 const Review = require('../models/Review');
 const Product = require('../models/Product');
+const { PUBLIC_FILTER } = require('../utils/product-visibility');
 const User = require('../models/User');
 const Order = require('../models/Order');
 
@@ -62,7 +63,7 @@ async function createReview(req, res, next) {
       return res.status(403).json({ error: 'تم تعطيل إمكانية التقييم لحسابك' });
     }
 
-    const product = await Product.findOne({ id: productId });
+    const product = await Product.findOne({ id: productId, ...PUBLIC_FILTER });
     if (!product) return res.status(404).json({ error: 'المنتج غير موجود' });
 
     const verified = await isVerifiedPurchase(user.phone, productId);

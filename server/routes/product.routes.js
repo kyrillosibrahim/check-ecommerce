@@ -8,8 +8,11 @@ const {
   getProductById,
   getProductsByIds,
   deleteProduct,
+  updatePrices,
 } = require('../controllers/product.controller');
+const rateLimit = require('express-rate-limit');
 const { adminAuth, optionalAuth } = require('../middleware/auth.middleware');
+const { analyzeSupplierText } = require('../utils/ai-products');
 
 const router = express.Router();
 
@@ -39,11 +42,35 @@ const upload = multer({
   },
 });
 
+// «تحديث المنتجات»: each call sends the whole catalog to Gemini (free tier), so cap usage.
+const aiLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'تم تجاوز عدد مرات التحليل المسموح بها خلال الساعة' },
+});
+
+async function analyzeText(req, res, next) {
+  try {
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const merchant = typeof req.body?.merchant === 'string' ? req.body.merchant.trim() : '';
+    if (!text) return res.status(400).json({ error: 'النص مطلوب' });
+    if (text.length > 20000) return res.status(400).json({ error: 'النص أطول من 20,000 حرف' });
+    res.json(await analyzeSupplierText({ text, merchant }));
+  } catch (err) {
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    next(err);
+  }
+}
+
 // --- Routes ---
 router.post('/', adminAuth, upload.any(), createProduct);
 router.get('/', optionalAuth, getAllProducts);
 router.get('/getoneproduct/:id', optionalAuth, getProductById);
 router.post('/by-ids', getProductsByIds);
+router.patch('/prices', adminAuth, updatePrices);
+router.post('/ai/analyze', adminAuth, aiLimiter, analyzeText);
 router.get('/:category/:slug', optionalAuth, getProduct);
 router.delete('/:category/:slug', adminAuth, deleteProduct);
 

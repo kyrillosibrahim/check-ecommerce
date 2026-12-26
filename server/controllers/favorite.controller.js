@@ -32,7 +32,8 @@ async function getFavorites(req, res, next) {
     const products = await Product.find({ id: { $in: favIds } });
     const validIds = products.map(p => p.id);
     if (validIds.length < favIds.length) { const fav = await getFavDoc(req.user.id); fav.ids = validIds; await fav.save(); }
-    res.json(products.map(fixImagePaths));
+    // Unfiltered above so cleanup only drops products that no longer exist; hide drafts here.
+    res.json(products.filter(p => !p.awaitingImage).map(fixImagePaths));
   } catch (err) { next(err); }
 }
 

@@ -6,7 +6,8 @@ const Product = require('./models/Product');
 const Category = require('./models/Category');
 const Brand = require('./models/Brand');
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://kyrilosibrahim012753_db_user:CInQmqDvfBSQRODQ@cluster0.nzqoeeg.mongodb.net/ecommerce?retryWrites=true&w=majority&appName=Cluster0';
+const MONGODB_URI = process.env.MONGODB_URI;
+if (!MONGODB_URI) { console.error('MONGODB_URI is not set (server/.env).'); process.exit(1); }
 
 const FILE_PATH = path.join('C:', 'Users', 'kyrillos', 'OneDrive', 'Desktop', 'New folder (3)', '_المنتجات_export_1774451175199.xlsx');
 

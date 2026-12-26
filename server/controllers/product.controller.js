@@ -2,6 +2,24 @@ const { generateSlug } = require('../utils/slug.util');
 const { uploadFile, deleteFile } = require('../utils/cloudinary.util');
 const Product = require('../models/Product');
 const { getPinnedBrandNames } = require('./brand.controller');
+const { PUBLIC_FILTER, visibilityFilter } = require('../utils/product-visibility');
+const { isAdminRequest } = require('../middleware/auth.middleware');
+const { cacheDel } = require('../utils/cache.util');
+
+const CACHE_HOME_PRODUCTS = 'settings:home-products';
+
+/** Same derivation createProduct has always used for the stored percentages. */
+function derivePricing(wholesale, original, discounted) {
+  return {
+    discountPercentage: original > 0 ? Math.round(((original - discounted) / original) * 100) : 0,
+    merchantProfitPercentage: wholesale > 0 ? Math.round(((discounted - wholesale) / wholesale) * 100) : 0,
+  };
+}
+
+/** Admin responses may include hidden drafts — keep them out of shared caches. */
+function markPrivateIfAdmin(req, res) {
+  if (isAdminRequest(req)) res.set('Cache-Control', 'private, no-store');
+}
 
 async function uploadImages(files, folder) {
   if (!files || files.length === 0) return [];
@@ -85,8 +103,7 @@ async function createProduct(req, res, next) {
     const wholesale = parseFloat(body.wholesalePrice) || 0;
     const original = parseFloat(body.originalPrice) || parseFloat(body.price) || 0;
     const discounted = parseFloat(body.discountedPrice) || 0;
-    const discountPercentage = original > 0 ? Math.round(((original - discounted) / original) * 100) : 0;
-    const merchantProfitPercentage = wholesale > 0 ? Math.round(((discounted - wholesale) / wholesale) * 100) : 0;
+    const { discountPercentage, merchantProfitPercentage } = derivePricing(wholesale, original, discounted);
 
     const parseSafe = (val) => { if (!val) return undefined; try { return JSON.parse(val); } catch { return val; } };
 
@@ -129,6 +146,13 @@ async function createProduct(req, res, next) {
       createdAt: new Date().toISOString(),
     };
 
+    // Stays hidden until it has a main image. A dashboard edit without an image keeps an
+    // existing draft hidden; adding an image publishes it.
+    const draftFlag = body.awaitingImage;
+    const draftRequested = draftFlag === true || draftFlag === 'true';
+    const draftOff = draftFlag === false || draftFlag === 'false';
+    productData.awaitingImage = mainImages.length === 0 && !draftOff && (draftRequested || !!(existing && existing.awaitingImage));
+
     if (body.hasVariants === 'true') {
       const variantMeta = parseSafe(body.variants) || [];
       const variants = await Promise.all(variantMeta.map(async (v, i) => {
@@ -145,6 +169,7 @@ async function createProduct(req, res, next) {
     }
 
     const saved = await Product.create(productData);
+    cacheDel(CACHE_HOME_PRODUCTS);
     const obj = saved.toObject(); delete obj._id; delete obj.__v;
     return res.status(201).json({ message: 'Product created successfully.', product: obj, folder: cloudFolder });
   } catch (err) { next(err); }
@@ -166,8 +191,13 @@ async function getAllProducts(req, res, next) {
     query.$and = (query.$and || []).concat([{ $or: [{ isWholesaleOffer: { $ne: true } }, { isWholesaleOffer: { $exists: false } }] }]);
     if (search) {
       const term = search.toLowerCase();
-      query.$and = [{ $or: [{ title: { $regex: search, $options: 'i' } }, { titleAr: { $regex: search, $options: 'i' } }, { brand: { $regex: search, $options: 'i' } }, { tags: { $elemMatch: { $regex: term, $options: 'i' } } }, { category: { $regex: search, $options: 'i' } }] }];
+      // Append — replacing $and used to drop the wholesale-offer exclusion above.
+      query.$and = [...(query.$and || []), { $or: [{ title: { $regex: search, $options: 'i' } }, { titleAr: { $regex: search, $options: 'i' } }, { brand: { $regex: search, $options: 'i' } }, { tags: { $elemMatch: { $regex: term, $options: 'i' } } }, { category: { $regex: search, $options: 'i' } }] }];
     }
+    Object.assign(query, visibilityFilter(req));
+    // Dashboard filter: only the products still waiting for an image.
+    if (req.query.awaitingImage === 'true' && isAdminRequest(req)) query.awaitingImage = true;
+    markPrivateIfAdmin(req, res);
 
     // Optional sort (offers page leads with the biggest discounts). Defaults to newest.
     const sortMap = {
@@ -278,19 +308,21 @@ async function getAllProducts(req, res, next) {
 async function getProduct(req, res, next) {
   try {
     const { category, slug } = req.params;
-    const product = await Product.findOne({ slug, $or: [{ category }, { categoryFolder: category }] }, { __v: 0 }).lean();
+    const product = await Product.findOne({ slug, $or: [{ category }, { categoryFolder: category }], ...visibilityFilter(req) }, { __v: 0 }).lean();
     if (!product) return res.status(404).json({ error: 'Product not found.' });
+    markPrivateIfAdmin(req, res);
     res.json(fixImagePaths(product));
   } catch (err) { next(err); }
 }
 
 async function getProductById(req, res, next) {
   try {
-    const product = await Product.findOne({ id: req.params.id }, { __v: 0 }).lean();
+    const product = await Product.findOne({ id: req.params.id, ...visibilityFilter(req) }, { __v: 0 }).lean();
     if (!product) return res.status(404).json({ error: 'Product not found.' });
+    markPrivateIfAdmin(req, res);
     const obj = fixImagePaths(product);
 
-    const related = await Product.find({ categoryFolder: product.categoryFolder, id: { $ne: product.id } }, { __v: 0 }).limit(4).lean();
+    const related = await Product.find({ categoryFolder: product.categoryFolder, id: { $ne: product.id }, ...PUBLIC_FILTER }, { __v: 0 }).limit(4).lean();
     obj.relatedProducts = related.map(fixImagePaths);
 
     // Cart flags resolve for users and guest browsers; favorites require a user.
@@ -313,7 +345,8 @@ async function getProductsByIds(req, res, next) {
   try {
     const { ids } = req.body;
     if (!ids || !Array.isArray(ids) || ids.length === 0) return res.json([]);
-    const products = await Product.find({ id: { $in: ids } }, { __v: 0 });
+    const products = await Product.find({ id: { $in: ids }, ...visibilityFilter(req) }, { __v: 0 });
+    markPrivateIfAdmin(req, res);
     const map = new Map(products.map(p => [p.id, fixImagePaths(p)]));
     const seen = new Set();
     const result = [];
@@ -333,4 +366,60 @@ async function deleteProduct(req, res, next) {
   } catch (err) { next(err); }
 }
 
-module.exports = { createProduct, getAllProducts, getProduct, getProductById, getProductsByIds, deleteProduct };
+/**
+ * Price-only bulk update from the «تحديث المنتجات» page. Never touches images — unlike
+ * POST ?overwrite=true, which deletes and recreates the product.
+ * Body: { updates: [{ id, variantIndex?, wholesalePrice, originalPrice, discountedPrice }] }
+ */
+async function updatePrices(req, res, next) {
+  try {
+    const updates = Array.isArray(req.body && req.body.updates) ? req.body.updates : null;
+    if (!updates || updates.length === 0 || updates.length > 500) {
+      return res.status(400).json({ error: 'updates must be an array of 1 to 500 items.' });
+    }
+
+    const ops = [];
+    const invalid = [];
+    updates.forEach((u, index) => {
+      const id = typeof u?.id === 'string' ? u.id.trim() : '';
+      const wholesale = Number(u?.wholesalePrice);
+      const original = Number(u?.originalPrice);
+      const discounted = Number(u?.discountedPrice);
+      let error = '';
+      if (!id) error = 'id is required';
+      else if (![wholesale, original, discounted].every(Number.isFinite)) error = 'prices must be numbers';
+      else if (wholesale < 0) error = 'wholesalePrice must be >= 0';
+      else if (original <= 0) error = 'originalPrice must be > 0';
+      else if (discounted <= 0 || discounted > original) error = 'discountedPrice must be > 0 and <= originalPrice';
+      const hasVariant = u?.variantIndex !== undefined && u?.variantIndex !== null;
+      const vi = Number(u?.variantIndex);
+      if (!error && hasVariant && !(Number.isInteger(vi) && vi >= 0)) error = 'variantIndex must be an integer >= 0';
+      if (error) { invalid.push({ index, id, error }); return; }
+
+      if (hasVariant) {
+        const base = `variants.${vi}`;
+        ops.push({ updateOne: {
+          filter: { id, [base]: { $exists: true } },
+          update: { $set: { [`${base}.wholesalePrice`]: wholesale, [`${base}.originalPrice`]: original, [`${base}.discountedPrice`]: discounted } },
+        } });
+      } else {
+        ops.push({ updateOne: {
+          filter: { id },
+          update: { $set: { wholesalePrice: wholesale, originalPrice: original, discountedPrice: discounted, price: original, ...derivePricing(wholesale, original, discounted) } },
+        } });
+      }
+    });
+
+    let matched = 0;
+    let updated = 0;
+    if (ops.length) {
+      const result = await Product.bulkWrite(ops, { ordered: false });
+      matched = result.matchedCount || 0;
+      updated = result.modifiedCount || 0;
+      cacheDel(CACHE_HOME_PRODUCTS);
+    }
+    res.json({ updated, matched, invalid });
+  } catch (err) { next(err); }
+}
+
+module.exports = { createProduct, getAllProducts, getProduct, getProductById, getProductsByIds, deleteProduct, updatePrices };

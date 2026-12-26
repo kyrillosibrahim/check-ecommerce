@@ -27,6 +27,8 @@ const productSchema = new mongoose.Schema({
   isFeatured: Boolean,
   comingSoon: Boolean,
   isWholesaleOffer: { type: Boolean, default: false },
+  // Hidden from the storefront until an image is added — public queries use utils/product-visibility.js
+  awaitingImage: { type: Boolean, default: false },
   tags: [String],
   filterTags: [String],
   productForm: mongoose.Schema.Types.Mixed,

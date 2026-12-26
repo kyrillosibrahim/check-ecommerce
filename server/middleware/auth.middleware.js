@@ -48,8 +48,17 @@ const ADMIN_API_KEY = process.env.ADMIN_API_KEY;
  * header instead. A logged-in admin JWT (role === 'admin') is also accepted.
  */
 function adminAuth(req, res, next) {
+  if (isAdminRequest(req)) return next();
+  return res.status(403).json({ error: 'صلاحيات الإدارة مطلوبة' });
+}
+
+/**
+ * True when the request carries the dashboard's `x-admin-key` or an admin JWT.
+ * Never rejects — public endpoints use it to decide what an admin may see.
+ */
+function isAdminRequest(req) {
   const key = req.headers['x-admin-key'];
-  if (key && key === ADMIN_API_KEY) return next();
+  if (key && key === ADMIN_API_KEY) return true;
   try {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
@@ -57,16 +66,17 @@ function adminAuth(req, res, next) {
       const decoded = jwt.verify(token, JWT_SECRET);
       if (decoded.role === 'admin') {
         req.user = { id: decoded.id, phone: decoded.phone, role: decoded.role };
-        return next();
+        return true;
       }
     }
   } catch {
-    /* fall through to 403 */
+    /* not an admin */
   }
-  return res.status(403).json({ error: 'صلاحيات الإدارة مطلوبة' });
+  return false;
 }
 
 module.exports = auth;
 module.exports.auth = auth;
 module.exports.optionalAuth = optionalAuth;
 module.exports.adminAuth = adminAuth;
+module.exports.isAdminRequest = isAdminRequest;

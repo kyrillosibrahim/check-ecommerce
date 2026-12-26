@@ -1,5 +1,6 @@
 const path = require('path');
 const Product = require('../models/Product');
+const { PUBLIC_FILTER } = require('../utils/product-visibility');
 const Cart = require('../models/Cart');
 
 /** Resolves the cart owner key for an authenticated user or guest browser. */
@@ -42,7 +43,7 @@ async function getCart(req, res, next) {
     const items = await readCart(owner);
     if (!items.length) return res.json([]);
     // Fetch all cart products in a single query instead of one findOne per item.
-    const products = await Product.find({ id: { $in: items.map(i => i.productId) } }).lean();
+    const products = await Product.find({ id: { $in: items.map(i => i.productId) }, ...PUBLIC_FILTER }).lean();
     const productMap = new Map(products.map(p => [p.id, p]));
     const result = [];
     for (const item of items) {
