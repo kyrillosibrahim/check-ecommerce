@@ -244,6 +244,30 @@
   }
 }
 
+// Mobile empty cart: no sticky checkout bar to reserve space for, so drop that padding
+// (it made the empty page scroll) and center the message between the top bar (56px)
+// and the bottom nav (60px).
+@media (max-width: 767.98px) {
+  :host:has(.cart-empty) {
+    min-height: 0;
+    padding-bottom: 0;
+
+    .cart-container {
+      padding-bottom: 0;
+    }
+  }
+
+  .cart-empty {
+    min-height: calc(100dvh - 116px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
 .empty-cart-illustration {
   display: block;
   width: min(240px, 70vw);
