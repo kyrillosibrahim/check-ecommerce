@@ -19,6 +19,7 @@ import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { browserIdInterceptor } from './core/interceptors/browser-id.interceptor';
 import { authErrorInterceptor } from './core/interceptors/auth-error.interceptor';
 import { securityInterceptor } from './core/interceptors/security.interceptor';
+import { cldFormat } from './shared/pipes/cld-image.pipe';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -48,7 +49,7 @@ export const appConfig: ApplicationConfig = {
       useValue: (config: ImageLoaderConfig) => {
         const src = config.src;
         if (src.includes('res.cloudinary.com') && src.includes('/upload/')) {
-          const transforms = ['f_auto', 'q_auto'];
+          const transforms = [cldFormat(src), 'q_auto'];
           if (config.width) transforms.push(`w_${config.width}`);
           return src.replace('/upload/', `/upload/${transforms.join(',')}/`);
         }
