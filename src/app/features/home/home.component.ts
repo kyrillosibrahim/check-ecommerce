@@ -49,6 +49,9 @@ export class HomeComponent implements OnInit {
   naturalProducts: INaturalProductItem[] = [];
   homeBanners: IBanner[] = [];
   belowSliderBanners: IBanner[] = [];
+  // First two below-slider banners sit beside the hero carousel; the rest stay full width.
+  sideBanners: IBanner[] = [];
+  restBelowSliderBanners: IBanner[] = [];
   belowCategoriesBanners: IBanner[] = [];
   belowBestSellingBanners: IBanner[] = [];
   belowBrandsBanners: IBanner[] = [];
@@ -71,6 +74,8 @@ export class HomeComponent implements OnInit {
     });
     this.bannerService.getByPage('home-below').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(b => {
       this.belowSliderBanners = b;
+      this.sideBanners = b.slice(0, 2);
+      this.restBelowSliderBanners = b.slice(2);
       this.cdr.markForCheck();
     });
     this.bannerService.getByPage('below-categories').pipe(takeUntilDestroyed(this.destroyRef)).subscribe(b => {

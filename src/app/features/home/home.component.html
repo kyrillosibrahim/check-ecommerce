@@ -1,12 +1,12 @@
 <!-- Hero Slider -->
-<app-hero-slider [banners]="homeBanners" [loading]="isLoadingBanners()" />
+<app-hero-slider [banners]="homeBanners" [loading]="isLoadingBanners()" [sideBanners]="sideBanners" />
 
 <!-- Below Slider Banners -->
-@if (belowSliderBanners.length > 0) {
+@if (restBelowSliderBanners.length > 0) {
   <section class="section-padding pb-0">
     <div class="container below-slider-banners" style="padding: 1% 3%;">
       <div class="row g-3">
-        @for (banner of belowSliderBanners; track banner.id) {
+        @for (banner of restBelowSliderBanners; track banner.id) {
           <div class="col-12">
             @if (banner.link) {
               <a [href]="banner.link">

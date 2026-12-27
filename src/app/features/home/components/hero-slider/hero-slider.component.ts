@@ -3,12 +3,13 @@ import { NgOptimizedImage } from '@angular/common';
 import { Router } from '@angular/router';
 import { IBanner } from '../../../../core/models/banner.model';
 import { TranslatePipe } from '../../../../shared/pipes/translate.pipe';
+import { CldImagePipe } from '../../../../shared/pipes/cld-image.pipe';
 
 declare var bootstrap: any;
 
 @Component({
   selector: 'app-hero-slider',
-  imports: [NgOptimizedImage, TranslatePipe],
+  imports: [NgOptimizedImage, TranslatePipe, CldImagePipe],
   templateUrl: './hero-slider.component.html',
   styleUrl: './hero-slider.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,6 +20,8 @@ export class HeroSliderComponent implements AfterViewInit, OnChanges {
 
   banners = input<IBanner[]>([]);
   loading = input(true);
+  // Up to two banners shown stacked beside the carousel.
+  sideBanners = input<IBanner[]>([]);
 
   ngAfterViewInit(): void {
     this.initCarousel();

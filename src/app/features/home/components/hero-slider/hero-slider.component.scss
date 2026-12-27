@@ -81,3 +81,59 @@
     margin-top: 5px;
   }
 }
+
+// Carousel + side banners layout
+.hero-main {
+  min-width: 0;
+}
+
+.hero-layout.has-side {
+  @media (min-width: 768px) {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1rem;
+  }
+}
+
+.hero-side {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 1rem;
+  min-height: 0;
+
+  @media (max-width: 767.98px) {
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+    margin-top: .75rem;
+  }
+}
+
+.hero-side-item {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--bs-border-radius-sm, .25rem);
+  box-shadow: 0 .125rem .25rem rgba(0, 0, 0, .075);
+
+  a {
+    display: block;
+  }
+
+  // Absolute so the side column never stretches the row; height comes from the carousel.
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 767.98px) {
+    aspect-ratio: 16 / 9;
+
+    &:only-child {
+      grid-column: 1 / -1;
+      aspect-ratio: 16 / 5;
+    }
+  }
+}
