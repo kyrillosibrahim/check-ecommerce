@@ -121,6 +121,17 @@
   white-space: nowrap;
 }
 
+/* Small dropdown caret after the profile name */
+.header-action-caret {
+  font-size: 0.7rem;
+  margin-inline-start: -0.15rem;
+  transition: transform 0.2s ease;
+}
+
+.profile-hover-wrapper:hover .header-action-caret {
+  transform: rotate(180deg);
+}
+
 /* Labelled buttons: pin the badge on the icon, not on the label's far end */
 .header-action-label ~ .header-badge {
   inset-inline-end: auto;

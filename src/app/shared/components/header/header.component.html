@@ -239,6 +239,7 @@
           <a routerLink="/profile" class="header-action-btn">
             <i class="bi bi-person-circle"></i>
             <span class="header-action-label">{{ (authService.currentUser$ | async)?.name }}</span>
+            <i class="bi bi-chevron-down header-action-caret"></i>
           </a>
           @if (showProfileDropdown) {
             <div class="profile-dropdown">
