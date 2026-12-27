@@ -55,10 +55,10 @@
           <div class="hero-side-item">
             @if (banner.link) {
               <a [href]="banner.link">
-                <img [src]="banner.image | cldImage:800" [alt]="('common.banner' | translate) + ' ' + banner.id" loading="lazy" />
+                <img [src]="banner.image | cldImage:1920" [alt]="('common.banner' | translate) + ' ' + banner.id" loading="lazy" />
               </a>
             } @else {
-              <img [src]="banner.image | cldImage:800" [alt]="('common.banner' | translate) + ' ' + banner.id" loading="lazy" />
+              <img [src]="banner.image | cldImage:1920" [alt]="('common.banner' | translate) + ' ' + banner.id" loading="lazy" />
             }
           </div>
         }
