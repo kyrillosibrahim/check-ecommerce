@@ -255,6 +255,17 @@
 
 .categories-bar-item-wrapper {
   display: inline-flex;
+  align-items: center;
+
+  // Thin vertical divider between neighbouring items
+  & + &::before {
+    content: '';
+    width: 1px;
+    height: 1.1em;
+    margin-inline: 0.2rem;
+    background: rgba(255, 255, 255, 0.55);
+    flex-shrink: 0;
+  }
 }
 
 .categories-bar-item {
