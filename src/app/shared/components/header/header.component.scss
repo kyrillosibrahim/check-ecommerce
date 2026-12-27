@@ -91,9 +91,9 @@
 /* ── Header Action Buttons (Desktop) ── */
 .header-action-btn {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.15rem;
+  gap: 0.4rem;
   padding: 0.4rem 0.75rem;
   border: none;
   background: none;
@@ -116,9 +116,15 @@
 }
 
 .header-action-label {
-  font-size: 0.8rem;
-  font-weight: 500;
+  font-size: 0.9rem;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+/* Labelled buttons: pin the badge on the icon, not on the label's far end */
+.header-action-label ~ .header-badge {
+  inset-inline-end: auto;
+  inset-inline-start: 1.5rem;
 }
 
 .header-badge {
