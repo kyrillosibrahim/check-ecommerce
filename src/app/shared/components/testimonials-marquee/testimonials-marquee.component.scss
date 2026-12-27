@@ -1,30 +1,5 @@
 .testimonials-section {
   padding: 1rem 0 2rem;
-  overflow: hidden;
-  position: relative;
-
-  // Fade edges
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 25px;
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  &::before {
-    left: 0;
-    background: linear-gradient(to right, var(--sz-bg-primary), transparent);
-  }
-
-  &::after {
-    right: 0;
-    background: linear-gradient(to left, var(--sz-bg-primary), transparent);
-  }
-
 }
 
 .marquee-title {
@@ -46,122 +21,90 @@
   }
 }
 
-.marquee-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  direction: ltr !important;
-  isolation: isolate;
-  contain: layout;
-  transform: translateZ(0);
-}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 1.5rem;
+  row-gap: 3rem;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 1rem 0; // room for the icon badge above the first row
 
-.marquee-track {
-  display: flex;
-  gap: 10px;
-  width: max-content;
-  will-change: transform;
-  transform: translateZ(0);
-  -webkit-transform: translateZ(0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-
-  &.marquee-left {
-    animation: scroll-left 200s linear infinite;
+  @media (max-width: 991.98px) {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  &.marquee-right {
-    animation: scroll-right 200s linear infinite;
-  }
-}
+  // Mobile: one swipeable row
+  @media (max-width: 575.98px) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 82%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: .5rem;
+    scrollbar-width: none;
 
-@keyframes scroll-left {
-  0% {
-    transform: translateX(0) translateZ(0);
-  }
-  100% {
-    transform: translateX(-50%) translateZ(0);
-  }
-}
-
-@keyframes scroll-right {
-  0% {
-    transform: translateX(-50%) translateZ(0);
-  }
-  100% {
-    transform: translateX(0) translateZ(0);
-  }
-}
-
-.testimonial-card {
-  flex-shrink: 0;
-  width: 270px;
-  padding: 14px 16px;
-  text-align: right;
-  border-radius: 14px;
-  background-color: #85b6d6;
-  border: 1px solid #9cc4df;
-  color: #ffffff;
-  transform: translateZ(0);
-
-  @media (max-width: 576px) {
-    width: 200px;
-    padding: 10px 12px;
-  }
-}
-
-.card-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  direction: rtl;
-}
-
-.avatar {
-  flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background-color: #5f9cc6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  i {
-    font-size: 1.1rem;
-    color: #e6f0f7;
-  }
-}
-
-.name {
-  font-weight: 700;
-  font-size: 0.82rem;
-  margin-bottom: 1px;
-  color: #ffffff;
-}
-
-.stars {
-  display: flex;
-  gap: 1px;
-  direction: ltr;
-
-  i {
-    font-size: 0.65rem;
-    color: #ffc107;
-
-    &.bi-star {
-      color: #b5d3e8;
+    &::-webkit-scrollbar {
+      display: none;
     }
   }
 }
 
-.review-text {
-  font-size: 0.78rem;
-  color: #ffffff;
-  line-height: 1.45;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.feature-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 22px 18px;
+  text-align: start;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(16, 24, 40, .06);
+
+  @media (max-width: 575.98px) {
+    scroll-snap-align: center;
+  }
+}
+
+// Round badge overlapping the card's top edge
+.feature-icon {
+  position: absolute;
+  top: -26px;
+  inset-inline-start: 22px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sz-accent);
+  color: #fff;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #fff;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, .12);
+}
+
+.feature-text {
+  flex: 1;
+  margin: 0 0 14px;
+  font-size: .9rem;
+  line-height: 1.7;
+  color: var(--sz-text-secondary, #555);
+}
+
+.feature-divider {
+  margin: 0 0 12px;
+  border-top: 1px solid rgba(0, 0, 0, .08);
+  opacity: 1;
+}
+
+.feature-title {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: .95rem;
+  color: var(--sz-text-primary);
+}
+
+.feature-sub {
+  font-size: .8rem;
+  color: var(--sz-text-muted, #8a8f98);
 }
