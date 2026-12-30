@@ -8,6 +8,8 @@
     { "source": "/index", "destination": "/", "permanent": true }
   ],
   "rewrites": [
+    { "source": "/api/:path*", "destination": "https://check-ecommerce.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://check-ecommerce.onrender.com/uploads/:path*" },
     { "source": "/(.*)", "destination": "/index.csr.html" }
   ]
 }

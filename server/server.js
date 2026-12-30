@@ -11,7 +11,7 @@ if (missingEnv.length) {
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const path = require('path');
 const connectDB = require('./config/db');
 const productRoutes = require('./routes/product.routes');
@@ -52,11 +52,27 @@ app.use(helmet({
 }));
 
 // --- Rate limiting ---
+// The storefront reaches the API through a Vercel rewrite (some ISPs can't reach
+// *.onrender.com), so req.ip is a shared Vercel egress IP. Vercel puts the real
+// visitor IP in x-vercel-forwarded-for and drops client-supplied values.
+const clientKey = (req) =>
+  ipKeyGenerator(req.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || req.ip);
+
 // Strict limiter for auth (brute-force / OTP abuse protection).
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 30,
   standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: clientKey,
+  message: { error: 'عدد محاولات كثير، حاول مرة أخرى بعد قليل' },
+});
+// The header above can be forged by callers hitting Render directly, so also cap
+// auth per connecting IP — high enough for the shared Vercel egress pool.
+const authPeerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: false,
   legacyHeaders: false,
   message: { error: 'عدد محاولات كثير، حاول مرة أخرى بعد قليل' },
 });
@@ -67,6 +83,7 @@ const trackingLimiter = rateLimit({
   max: 90,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientKey,
   message: { message: 'too many events' },
 });
 // Broad limiter for the rest of the API.
@@ -75,6 +92,7 @@ const apiLimiter = rateLimit({
   max: 1000,
   standardHeaders: true,
   legacyHeaders: false,
+  keyGenerator: clientKey,
   // Use originalUrl: inside app.use('/api', ...) Express strips the mount point
   // from req.url/req.path, so req.path would be '/customer-activity'.
   skip: (req) => req.method === 'POST' && req.originalUrl.startsWith('/api/customer-activity'),
@@ -124,7 +142,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Apply rate limiters: strict on auth, broad on the rest of the API.
-app.use('/api/auth', authLimiter);
+app.use('/api/auth', authPeerLimiter, authLimiter);
 app.use('/api/customer-activity', (req, res, next) =>
   req.method === 'POST' ? trackingLimiter(req, res, next) : next());
 app.use('/api', apiLimiter);

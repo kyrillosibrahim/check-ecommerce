@@ -30,9 +30,9 @@
     {
       "name": "api-settings",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/settings",
-        "https://check-ecommerce.onrender.com/api/settings/featured-brands",
-        "https://check-ecommerce.onrender.com/api/settings/home-products"
+        "/api/settings",
+        "/api/settings/featured-brands",
+        "/api/settings/home-products"
       ],
       "cacheConfig": {
         "maxSize": 5,
@@ -44,8 +44,8 @@
     {
       "name": "api-categories",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/categories",
-        "https://check-ecommerce.onrender.com/api/categories/detailed"
+        "/api/categories",
+        "/api/categories/detailed"
       ],
       "cacheConfig": {
         "maxSize": 5,
@@ -57,7 +57,7 @@
     {
       "name": "api-brands",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/brands"
+        "/api/brands"
       ],
       "cacheConfig": {
         "maxSize": 5,
@@ -69,7 +69,7 @@
     {
       "name": "api-banners",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/banners"
+        "/api/banners"
       ],
       "cacheConfig": {
         "maxSize": 5,
@@ -81,7 +81,7 @@
     {
       "name": "api-governorates",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/governorates"
+        "/api/governorates"
       ],
       "cacheConfig": {
         "maxSize": 5,
@@ -93,7 +93,7 @@
     {
       "name": "api-products",
       "urls": [
-        "https://check-ecommerce.onrender.com/api/products/**"
+        "/api/products/**"
       ],
       "cacheConfig": {
         "maxSize": 50,
