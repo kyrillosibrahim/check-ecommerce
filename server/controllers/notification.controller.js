@@ -65,27 +65,36 @@ async function resolveRecipients(target) {
 async function sendToCustomers(req, res, next) {
   try {
     const { type = 'general', title = '', body = '', link = '', coupon, target } = req.body || {};
-    if (!body.trim() && !title.trim()) return res.status(400).json({ error: 'الرسالة مطلوبة' });
+    // 'none' = a public coupon the admin shares himself: no notification is sent.
+    const isPublicCoupon = target === 'none';
+    if (isPublicCoupon && type !== 'coupon') return res.status(400).json({ error: 'اختر جمهور الإرسال' });
+    if (!isPublicCoupon && !body.trim() && !title.trim()) return res.status(400).json({ error: 'الرسالة مطلوبة' });
 
     let couponPayload;
     if (type === 'coupon') {
       const code = (coupon?.code || '').trim().toUpperCase();
       const pct = Number(coupon?.discountPercentage) || 0;
       if (!code || !pct) return res.status(400).json({ error: 'كود الخصم ونسبته مطلوبان' });
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+      // Validity chosen in the dashboard (hours), defaults to 24h, capped at 365 days.
+      const rawHours = Number(coupon?.durationHours);
+      const hours = Number.isFinite(rawHours) && rawHours > 0 ? Math.min(Math.max(rawHours, 1), 8760) : 24;
+      const expiresAt = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
       await Coupon.findOneAndUpdate(
         { code },
         // New issueId per send: users who used an earlier send of this code can use it again.
-        { code, discountPercentage: pct, expiresAt, active: true, issueId: genId().replace('ntf-', 'cpn-'), createdAt: new Date().toISOString() },
+        // site: the store selected in the dashboard (X-Site) owns the code.
+        { code, discountPercentage: pct, expiresAt, active: true, site: req.site, issueId: genId().replace('ntf-', 'cpn-'), createdAt: new Date().toISOString() },
         { upsert: true }
       );
       couponPayload = { code, discountPercentage: pct, expiresAt };
     }
 
-    const { ids, audience } = await resolveRecipients(target);
+    const { ids, audience } = isPublicCoupon
+      ? { ids: [], audience: 'كود عام (بدون إشعار)' }
+      : await resolveRecipients(target);
     const campaignId = genId().replace('ntf-', 'cmp-');
     // Single bulk insert instead of one await createNotification per recipient.
-    await createNotificationsBulk(ids, { type, title, body, link, coupon: couponPayload, campaignId });
+    if (!isPublicCoupon) await createNotificationsBulk(ids, { type, title, body, link, coupon: couponPayload, campaignId });
 
     await NotificationCampaign.create({
       id: campaignId,
@@ -96,7 +105,7 @@ async function sendToCustomers(req, res, next) {
       createdAt: new Date().toISOString(),
     });
 
-    res.json({ message: 'تم الإرسال', sent: ids.length, audience });
+    res.json({ message: isPublicCoupon ? 'تم إنشاء الكود' : 'تم الإرسال', sent: ids.length, audience });
   } catch (err) { next(err); }
 }
 

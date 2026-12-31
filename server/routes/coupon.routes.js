@@ -9,7 +9,7 @@ const router = express.Router();
 router.post('/validate', optionalAuth, async (req, res, next) => {
   try {
     const { code, browserId } = req.body || {};
-    const result = await validateCoupon(code, req.user?.id || '', browserId);
+    const result = await validateCoupon(code, req.user?.id || '', browserId, req.site);
     if (!result.valid) return res.status(400).json({ valid: false, error: result.error });
     res.json({ valid: true, discountPercentage: result.discountPercentage });
   } catch (err) { next(err); }

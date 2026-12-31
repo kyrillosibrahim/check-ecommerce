@@ -8,6 +8,7 @@ import { SiteSettingsService } from '../../../core/services/settings.service';
 import { TranslationService } from '../../../core/services/translation.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 import { CldImagePipe } from '../../pipes/cld-image.pipe';
+import { store } from '../../../../environments/store';
 
 @Component({
   selector: 'app-auth-drawer',
@@ -26,6 +27,7 @@ export class AuthDrawerComponent implements OnInit {
   drawerService = inject(AuthDrawerService);
 
   logoUrl = 'assets/logobluewithoutbg.png';
+  readonly storeName = store.titleBrand;
   errorMessage = '';
   successMessage = '';
   isLoading = false;

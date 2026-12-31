@@ -24,6 +24,7 @@ import { IBrand } from '../../../core/models/brand.model';
 import { ICategory } from '../../../core/models/category.model';
 import { IProduct } from '../../../core/models/product.model';
 import { unitPriceAfterDiscount } from '../../../core/utils/pricing.util';
+import { store } from '../../../../environments/store';
 
 const RECENTLY_VIEWED_KEY = 'recently_viewed_products';
 
@@ -82,6 +83,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
   allBrands: IBrand[] = [];
   categories: ICategory[] = [];
   isLoadingCategories = signal(true);
+  /** Single-category store: no categories bar items, mega menu or wholesale links. */
+  readonly isScoped = !!store.productScope;
   loaderSlots = [0, 1, 2];
 
   // Live search
@@ -136,14 +139,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
       this.cdr.markForCheck();
     });
-    this.categoryService.getAll()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(c => {
-        this.categories = c;
-        this.isLoadingCategories.set(false);
-        this.cdr.markForCheck();
-        this.prefetchMegaMenuImages(c);
-      });
+    if (this.isScoped) {
+      this.isLoadingCategories.set(false);
+    } else {
+      this.categoryService.getAll()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(c => {
+          this.categories = c;
+          this.isLoadingCategories.set(false);
+          this.cdr.markForCheck();
+          this.prefetchMegaMenuImages(c);
+        });
+    }
 
     // Live search: debounce input, call server
     this.searchSubject.pipe(
@@ -387,7 +394,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.hideBottomNav = url.split('?')[0].startsWith('/product/');
     const loggedIn = this.authService.isLoggedIn();
     if (url === '/' || url === '') this.activeNavIndex = 0;
-    else if (url.startsWith('/categories')) this.activeNavIndex = 1;
+    else if (url.startsWith(this.isScoped ? '/products' : '/categories')) this.activeNavIndex = 1;
     else if (url.startsWith('/watch')) this.activeNavIndex = 2;
     else if (url.startsWith('/cart')) this.activeNavIndex = 3;
     // Notifications moved to the top header bell — no bottom-nav slot anymore.

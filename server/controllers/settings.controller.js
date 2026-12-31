@@ -5,9 +5,10 @@ const { PUBLIC_FILTER } = require('../utils/product-visibility');
 const Brand = require('../models/Brand');
 const { cacheGet, cacheSet, cacheClear, MIN, HOUR } = require('../utils/cache.util');
 
-const CACHE_SETTINGS        = 'settings:global';
-const CACHE_FEATURED_BRANDS = 'settings:featured-brands';
-const CACHE_HOME_PRODUCTS   = 'settings:home-products';
+// Per-site cache keys; all share the 'settings:' prefix cleared by _invalidate().
+const CACHE_SETTINGS        = (site) => `settings:${site}`;
+const CACHE_FEATURED_BRANDS = (site) => `settings:featured-brands:${site}`;
+const CACHE_HOME_PRODUCTS   = (site) => `settings:home-products:${site}`;
 
 function _invalidate() {
   cacheClear('settings:');
@@ -20,9 +21,21 @@ const DEFAULT_SETTINGS = {
   bestSellingProducts: [], bestSellingBrands: [], naturalProducts: [],
 };
 
-async function getSettingsDoc() {
-  let settings = await Settings.findById('global');
-  if (!settings) { settings = await Settings.create(DEFAULT_SETTINGS); }
+// kaf keeps the original 'global' doc; every other site has its own singleton.
+function settingsIdFor(site) { return site === 'perfume' ? 'perfume' : 'global'; }
+
+async function getSettingsDoc(site = 'kaf') {
+  const id = settingsIdFor(site);
+  let settings = await Settings.findById(id);
+  if (settings) return settings;
+  if (id === 'global') return Settings.create(DEFAULT_SETTINGS);
+  // First read for a new site: start from kaf's branding, with empty home lists.
+  const kaf = (await getSettingsDoc('kaf')).toObject();
+  settings = await Settings.create({
+    _id: id, logo: kaf.logo, logoAr: kaf.logoAr, logoEn: kaf.logoEn, logoIcon: kaf.logoIcon,
+    colors: kaf.colors, social: kaf.social,
+    bestSellingProducts: [], bestSellingBrands: [], naturalProducts: [],
+  });
   return settings;
 }
 
@@ -38,29 +51,29 @@ function fixImagePaths(product) {
   return obj;
 }
 
-exports.getSettings = async (_req, res) => {
+exports.getSettings = async (req, res) => {
   try {
-    const cached = cacheGet(CACHE_SETTINGS);
+    const cached = cacheGet(CACHE_SETTINGS(req.site));
     if (cached) return res.json(cached);
 
-    const settings = await getSettingsDoc();
+    const settings = await getSettingsDoc(req.site);
     const obj = settings.toObject(); delete obj._id; delete obj.__v;
     delete obj.cartCount; delete obj.favoritesCount;
 
-    cacheSet(CACHE_SETTINGS, obj, 10 * MIN);
+    cacheSet(CACHE_SETTINGS(req.site), obj, 10 * MIN);
     res.json(obj);
   } catch (err) { res.status(500).json({ error: 'Failed to read settings.' }); }
 };
 
-exports.getFeaturedBrands = async (_req, res) => {
+exports.getFeaturedBrands = async (req, res) => {
   try {
-    const cached = cacheGet(CACHE_FEATURED_BRANDS);
+    const cached = cacheGet(CACHE_FEATURED_BRANDS(req.site));
     if (cached) {
       res.set('Cache-Control', 'public, max-age=1800, stale-while-revalidate=3600');
       return res.json(cached);
     }
 
-    const settings = await getSettingsDoc();
+    const settings = await getSettingsDoc(req.site);
     const topIds = settings.bestSellingBrands || [];
     const allBrands = await Brand.find({}, { _id: 0, __v: 0 }).lean();
 
@@ -73,21 +86,21 @@ exports.getFeaturedBrands = async (_req, res) => {
       result = ordered.length ? ordered : allBrands;
     }
 
-    cacheSet(CACHE_FEATURED_BRANDS, result, 30 * MIN);
+    cacheSet(CACHE_FEATURED_BRANDS(req.site), result, 30 * MIN);
     res.set('Cache-Control', 'public, max-age=1800, stale-while-revalidate=3600');
     res.json(result);
   } catch (err) { res.status(500).json({ error: 'Failed to load featured brands.' }); }
 };
 
-exports.getHomeProducts = async (_req, res) => {
+exports.getHomeProducts = async (req, res) => {
   try {
-    const cached = cacheGet(CACHE_HOME_PRODUCTS);
+    const cached = cacheGet(CACHE_HOME_PRODUCTS(req.site));
     if (cached) {
       res.set('Cache-Control', 'public, max-age=1800, stale-while-revalidate=3600');
       return res.json(cached);
     }
 
-    const settings = await getSettingsDoc();
+    const settings = await getSettingsDoc(req.site);
     const productIds = settings.bestSellingProducts || [];
     if (!productIds.length) {
       res.set('Cache-Control', 'public, max-age=1800');
@@ -102,7 +115,7 @@ exports.getHomeProducts = async (_req, res) => {
       .filter(id => { if (seen.has(id) || !productMap.has(id)) return false; seen.add(id); return true; })
       .map(id => fixImagePaths(productMap.get(id)));
 
-    cacheSet(CACHE_HOME_PRODUCTS, result, 10 * MIN);
+    cacheSet(CACHE_HOME_PRODUCTS(req.site), result, 10 * MIN);
     res.set('Cache-Control', 'public, max-age=1800, stale-while-revalidate=3600');
     res.json(result);
   } catch (err) { res.status(500).json({ error: 'Failed to load home products.' }); }
@@ -110,7 +123,7 @@ exports.getHomeProducts = async (_req, res) => {
 
 exports.updateSettings = async (req, res) => {
   try {
-    const settings = await getSettingsDoc();
+    const settings = await getSettingsDoc(req.site);
     const body = req.body;
 
     const files = req.files || {};

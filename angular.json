@@ -96,6 +96,66 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "perfume": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "src/environments/store.ts",
+                  "with": "src/environments/store.perfume.ts"
+                }
+              ],
+              "index": {
+                "input": "src/index.perfume.html",
+                "output": "index.html"
+              },
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": ["manifest.webmanifest", "robots.txt", "sitemap.xml"]
+                },
+                {
+                  "glob": "**/*",
+                  "input": "public-perfume"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                }
+              ]
+            },
+            "perfume-development": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/store.ts",
+                  "with": "src/environments/store.perfume.ts"
+                }
+              ],
+              "index": {
+                "input": "src/index.perfume.html",
+                "output": "index.html"
+              },
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public",
+                  "ignore": ["manifest.webmanifest", "robots.txt", "sitemap.xml"]
+                },
+                {
+                  "glob": "**/*",
+                  "input": "public-perfume"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -111,6 +171,10 @@
             },
             "development": {
               "buildTarget": "e-commerce:build:development"
+            },
+            "perfume": {
+              "buildTarget": "e-commerce:build:development,perfume-development",
+              "port": 4300
             }
           },
           "defaultConfiguration": "development"

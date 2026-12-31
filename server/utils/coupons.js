@@ -3,14 +3,16 @@ const CouponUsage = require('../models/CouponUsage');
 
 /**
  * Validates a coupon code for a given account/browser without consuming it.
+ * A code only works on the site (storefront) it was issued for.
  * @returns {Promise<{valid:boolean, discountPercentage?:number, error?:string, coupon?:object}>}
  */
-async function validateCoupon(rawCode, userId, browserId) {
+async function validateCoupon(rawCode, userId, browserId, site = 'kaf') {
   const code = (rawCode || '').trim().toUpperCase();
   if (!code) return { valid: false, error: 'الكود مطلوب' };
 
   const coupon = await Coupon.findOne({ code });
   if (!coupon || !coupon.active) return { valid: false, error: 'الكود غير صحيح' };
+  if ((coupon.site || 'kaf') !== site) return { valid: false, error: 'الكود غير صحيح' };
   if (coupon.expiresAt && new Date(coupon.expiresAt) < new Date()) {
     return { valid: false, error: 'انتهت صلاحية الكود' };
   }

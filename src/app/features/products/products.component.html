@@ -14,7 +14,7 @@
     [selectedCategory]="selectedCategory"
     [selectedSubcategory]="selectedSubcategory"
     [hideSort]="true"
-    [hideCategories]="!!activeBrandBanner"
+    [hideCategories]="isScoped || !!activeBrandBanner"
     (categoryChange)="onCategoryChange($event)"
     (subcategoryChange)="onSubcategoryChange($event)" />
 

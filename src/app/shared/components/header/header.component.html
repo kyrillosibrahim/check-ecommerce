@@ -375,11 +375,13 @@
             <i class="bi bi-percent"></i>{{ 'nav.offers' | translate }}
           </a>
         </li>
+        @if (!isScoped) {
         <li>
           <a routerLink="/wholesale-offers" routerLinkActive="active" (click)="closeMobileMenu()">
             <i class="bi bi-cart-plus"></i>{{ 'nav.wholesale_offers' | translate }}
           </a>
         </li>
+        }
         <li>
           <a routerLink="/brands" routerLinkActive="active" (click)="closeMobileMenu()">
             <i class="bi bi-award"></i>{{ 'nav.brands' | translate }}
@@ -428,7 +430,7 @@
 </nav>
 
 <!-- ═══════ Categories Bar (desktop) ═══════ -->
-@if (isLoadingCategories() || categories.length > 0) {
+@if (isScoped || isLoadingCategories() || categories.length > 0) {
   <div class="categories-bar d-none d-lg-block"
        (mouseleave)="onCategoryLeave()">
     <div class="container">
@@ -441,14 +443,16 @@
             <i class="bi bi-award-fill me-1"></i>{{ 'nav.brands' | translate }}
           </a>
         </div>
-        <div class="categories-bar-item-wrapper"
-             (mouseenter)="onCategoryLeave()">
-          <a class="categories-bar-item categories-bar-brands"
-             routerLink="/wholesale-offers"
-             routerLinkActive="active">
-            <i class="bi bi-cart-plus me-1"></i>{{ 'nav.wholesale_offers' | translate }}
-          </a>
-        </div>
+        @if (!isScoped) {
+          <div class="categories-bar-item-wrapper"
+               (mouseenter)="onCategoryLeave()">
+            <a class="categories-bar-item categories-bar-brands"
+               routerLink="/wholesale-offers"
+               routerLinkActive="active">
+              <i class="bi bi-cart-plus me-1"></i>{{ 'nav.wholesale_offers' | translate }}
+            </a>
+          </div>
+        }
         @if (isLoadingCategories()) {
           @for (slot of loaderSlots; track slot) {
             <div class="categories-bar-item-wrapper">
@@ -670,9 +674,10 @@
     <span class="mobile-nav-icon"><i class="bi bi-house-door-fill"></i></span>
     <span class="mobile-nav-label">{{ 'nav.home' | translate }}</span>
   </a>
-  <a class="mobile-bottom-nav-item" routerLink="/categories" routerLinkActive="active">
+  <!-- Single-category store: the categories slot opens the products page instead -->
+  <a class="mobile-bottom-nav-item" [routerLink]="isScoped ? '/products' : '/categories'" routerLinkActive="active">
     <span class="mobile-nav-icon"><i class="bi bi-grid-fill"></i></span>
-    <span class="mobile-nav-label">{{ 'nav.categories' | translate }}</span>
+    <span class="mobile-nav-label">{{ (isScoped ? 'nav.products' : 'nav.categories') | translate }}</span>
   </a>
   <a class="mobile-bottom-nav-item" routerLink="/watch" routerLinkActive="active">
     <span class="mobile-nav-icon"><i class="bi bi-play-btn-fill"></i></span>

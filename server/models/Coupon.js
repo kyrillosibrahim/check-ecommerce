@@ -10,6 +10,8 @@ const couponSchema = new mongoose.Schema({
   issueId: { type: String, default: '' },
   expiresAt: { type: String, default: '' },
   active: { type: Boolean, default: true },
+  // Storefront the code belongs to; legacy codes without it are kaf's.
+  site: { type: String, default: 'kaf' },
   createdAt: { type: String },
 });
 

@@ -17,6 +17,7 @@ import { routes } from './app.routes';
 import { cacheInterceptor } from './core/interceptors/cache.interceptor';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { browserIdInterceptor } from './core/interceptors/browser-id.interceptor';
+import { siteInterceptor } from './core/interceptors/site.interceptor';
 import { authErrorInterceptor } from './core/interceptors/auth-error.interceptor';
 import { securityInterceptor } from './core/interceptors/security.interceptor';
 import { cldFormat } from './shared/pipes/cld-image.pipe';
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withPreloading(SelectivePreloadStrategy), withInMemoryScrolling({ scrollPositionRestoration: 'top' })),
-    provideHttpClient(withFetch(), withInterceptors([securityInterceptor, authInterceptor, browserIdInterceptor, authErrorInterceptor, cacheInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([securityInterceptor, authInterceptor, browserIdInterceptor, siteInterceptor, authErrorInterceptor, cacheInterceptor])),
     provideClientHydration(
       withEventReplay(),
       withHttpTransferCacheOptions({ includePostRequests: false, filter: r => r.method === 'GET' })

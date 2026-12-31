@@ -17,7 +17,7 @@
       </div>
     </header>
 
-    @if (!isLoading() && entries().length > 0) {
+    @if (!isScoped && !isLoading() && entries().length > 0) {
       <nav class="brands-category-nav" [attr.aria-label]="'brands.title' | translate">
         <button
           type="button"

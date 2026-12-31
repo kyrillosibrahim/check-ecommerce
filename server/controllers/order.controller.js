@@ -3,6 +3,7 @@ const User = require('../models/User');
 const { createNotification } = require('../utils/notify');
 const { validateCoupon, markCouponUsed } = require('../utils/coupons');
 const { sendNewOrderAlert } = require('../utils/order-alert');
+const { resolveSiteQuery } = require('../middleware/site.middleware');
 
 function stripId(doc) { const obj = doc.toObject ? doc.toObject() : { ...doc }; delete obj._id; return obj; }
 
@@ -16,8 +17,9 @@ async function resolveRecipientId(order) {
   return user ? user.id : null;
 }
 
-async function getAllOrders(_req, res, next) {
-  try { const orders = await Order.find({}, { __v: 0 }).sort({ date: -1 }).lean(); res.json(orders.map(stripId)); }
+// Optional ?site= narrows the list to one storefront; no param returns all orders.
+async function getAllOrders(req, res, next) {
+  try { const orders = await Order.find(resolveSiteQuery(req.query.site), { __v: 0 }).sort({ date: -1 }).lean(); res.json(orders.map(stripId)); }
   catch (err) { next(err); }
 }
 
@@ -57,7 +59,7 @@ async function createOrder(req, res, next) {
     let couponCode = '';
     let couponDiscount = 0;
     if (body.couponCode) {
-      const result = await validateCoupon(body.couponCode, userId, body.browserId);
+      const result = await validateCoupon(body.couponCode, userId, body.browserId, req.site);
       if (result.valid) {
         // Consume first (atomic, race-safe) and only apply the discount if THIS
         // request actually consumed it — prevents concurrent double-spend.
@@ -90,6 +92,7 @@ async function createOrder(req, res, next) {
       date: body.date || new Date().toISOString(),
       storeProfitTotal: parseFloat(body.storeProfitTotal) || 0,
       systemCommission: parseFloat(body.systemCommission) || 5,
+      site: req.site, // from the X-Site header, never the body
     });
 
     // Alert the owner without delaying the order response.

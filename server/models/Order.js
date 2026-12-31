@@ -20,6 +20,7 @@ const orderSchema = new mongoose.Schema({
   date: { type: String },
   storeProfitTotal: { type: Number, default: 0 },
   systemCommission: { type: Number, default: 5 },
+  site: { type: String, default: 'kaf' },
 });
 
 module.exports = mongoose.model('Order', orderSchema);

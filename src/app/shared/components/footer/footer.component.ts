@@ -6,6 +6,7 @@ import { LocalizePipe } from '../../pipes/localize.pipe';
 import { SiteSettingsService } from '../../../core/services/settings.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { ICategory } from '../../../core/models/category.model';
+import { store } from '../../../../environments/store';
 
 @Component({
   selector: 'app-footer',
@@ -23,6 +24,9 @@ export class FooterComponent implements OnInit {
   logoUrl = 'assets/logobluewithoutbg.png';
   social = { facebook: '', instagram: '', whatsapp: '', phone: '' };
   categories: ICategory[] = [];
+  readonly storeName = store.titleBrand;
+  /** Single-category store: no category links. */
+  readonly isScoped = !!store.productScope;
 
   ngOnInit(): void {
     this.settingsService.getSettings().subscribe(settings => {
@@ -34,6 +38,8 @@ export class FooterComponent implements OnInit {
       }
       this.cdr.markForCheck();
     });
+
+    if (this.isScoped) return;
 
     this.categoryService.getAll().subscribe(cats => {
       this.categories = cats;

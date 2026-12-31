@@ -1,3 +1,5 @@
+import { store } from '../../../../environments/store';
+
 export const EN_TRANSLATIONS: Record<string, string> = {
   // ── Header / Nav ──
   'nav.home': 'Home',
@@ -54,7 +56,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   // ── SEO ──
   'seo.products_description': 'Browse all available products at the best prices. Use advanced filters to search by category and brand.',
   'seo.offers_description': 'Discover the biggest offers and discounts on all products. Save more with exclusive daily deals.',
-  'seo.home_description': 'Check - your online shopping destination. Discover the best products at the best prices with fast shipping across Egypt.',
+  'seo.home_description': store.descriptionEn,
   'seo.categories_description': 'Browse all categories, subcategories, and top brands.',
   'seo.brands_description': 'Browse all available brands in every category.',
 
@@ -91,7 +93,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'footer.email': 'checkinfo@gmail.com',
   'footer.phone': '+1 (555) 123-4567',
   'footer.hours': 'Available 24/7',
-  'footer.rights': 'Check. All Rights Reserved.',
+  'footer.rights': `${store.titleBrand}. All Rights Reserved.`,
   'footer.privacy': 'Privacy Policy',
   'footer.terms': 'Terms of Service',
   'footer.refund': 'Return Policy',
@@ -266,7 +268,7 @@ export const EN_TRANSLATIONS: Record<string, string> = {
   'cart.promo_success': 'Code applied successfully',
   'cart.promo_discount': 'Promo discount',
   'cart.shipped_from': 'Order shipped from',
-  'cart.shop_name': 'Kaf',
+  'cart.shop_name': store.displayNameEn,
   'cart.delete_products': 'Delete products',
   'cart.show_less': 'Show less',
   'cart.show_more': 'Show more',

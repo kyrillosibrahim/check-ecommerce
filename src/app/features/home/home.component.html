@@ -63,6 +63,7 @@
 }
 
 <!-- Categories -->
+@if (!isScoped) {
 <section class="section-padding">
   <div class="container">
     <h2 class="section-title"><span class="text-shimmer">{{ 'home.shop_by_highlight' | translate }}</span></h2>
@@ -77,6 +78,7 @@
     }
   </div>
 </section>
+}
 
 <!-- Banners below Categories -->
 @if (belowCategoriesBanners.length > 0) {

@@ -6,6 +6,7 @@ const bannerSchema = new mongoose.Schema({
   link: { type: String, default: '' },
   page: { type: String, default: 'home' },
   order: { type: Number, default: 0 },
+  site: { type: String, default: 'kaf' },
 });
 
 module.exports = mongoose.model('Banner', bannerSchema);

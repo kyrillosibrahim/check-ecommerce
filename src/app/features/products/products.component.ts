@@ -18,6 +18,7 @@ import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { TranslationService } from '../../core/services/translation.service';
 import { BrandService } from '../../core/services/brand.service';
 import { CldImagePipe } from '../../shared/pipes/cld-image.pipe';
+import { store } from '../../../environments/store';
 
 const ITEMS_PER_PAGE = 36;
 // One shuffle seed per page load: a refresh reshuffles a category, while scrolling and
@@ -58,6 +59,8 @@ export class ProductsComponent implements OnInit, AfterViewInit, OnDestroy {
   products: IProduct[] = [];
   allFetchedProducts: IProduct[] = []; // unfiltered products from server for computing counts
   categories: ICategory[] = [];
+  /** Single-category store: ProductService already scopes every query, so no category grid. */
+  readonly isScoped = !!store.productScope;
 
   selectedCategory = '';
   selectedSubcategory = '';

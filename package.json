@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:perfume": "ng build --configuration production,perfume",
+    "start:perfume": "ng serve --configuration perfume --port 4300",
     "serve:ssr": "node dist/e-commerce/server/server.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

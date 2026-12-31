@@ -2,6 +2,7 @@ import { Injectable, inject, DOCUMENT } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { API_CONFIG } from '../config/api.config';
 import { unitPriceAfterDiscount } from '../utils/pricing.util';
+import { store } from '../../../environments/store';
 
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -9,8 +10,8 @@ export class SeoService {
   private titleService = inject(Title);
   private document = inject(DOCUMENT);
 
-  private readonly siteUrl = 'https://check-ecommerce.onrender.com';
-  private readonly siteName = 'Kaf';
+  private readonly siteUrl = store.siteUrl;
+  private readonly siteName = store.displayNameEn;
   private readonly defaultImage = `${this.siteUrl}/assets/logobluewithoutbg.png`;
 
   updateTitle(title: string): void {
@@ -138,8 +139,8 @@ export class SeoService {
   }
 
   resetToDefaults(): void {
-    this.updateTitle('Check - تسوق أونلاين | أفضل المنتجات بأفضل الأسعار');
-    this.updateDescription('Check - متجرك الإلكتروني للتسوق أونلاين. اكتشف أفضل المنتجات بأفضل الأسعار مع شحن سريع لجميع محافظات مصر.');
+    this.updateTitle(store.homeTitle);
+    this.updateDescription(store.description);
     this.updateType('website');
     this.updateUrl('/');
     this.updateImage(this.defaultImage);

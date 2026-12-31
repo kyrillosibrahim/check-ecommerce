@@ -5,6 +5,7 @@ const SiteVisit = require('../models/SiteVisit');
 const Cart = require('../models/Cart');
 const Order = require('../models/Order');
 const { adminAuth, optionalAuth } = require('../middleware/auth.middleware');
+const { SITES, resolveSiteQuery } = require('../middleware/site.middleware');
 
 const router = express.Router();
 
@@ -70,11 +71,14 @@ function sanitize(raw, req) {
     date: enteredAt.toISOString().slice(0, 10),
     ipAddress: req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || '',
     userAgent: clean(body.userAgent, 300) || clean(req.headers['user-agent'], 300),
+    site: req.site,
   };
 }
 
 router.post('/', optionalAuth, async (req, res) => {
   try {
+    // sendBeacon (page unload) can't set X-Site, so the store comes as ?site=.
+    if (req.site === 'kaf' && SITES.includes(req.query.site)) req.site = req.query.site;
     const events = Array.isArray(req.body?.events)
       ? req.body.events.slice(0, MAX_BATCH)
       : [req.body];
@@ -95,7 +99,9 @@ router.get('/funnel', adminAuth, async (req, res) => {
     const MIN_DURATION_SECONDS = 2;
     const from = req.query.from || null;
     const to = req.query.to || null;
-    const dateFilter = {};
+    // Optional ?site= narrows visits, activity and orders; carts are shared between sites.
+    const siteQuery = resolveSiteQuery(req.query.site);
+    const dateFilter = { ...siteQuery };
     if (from || to) {
       dateFilter.date = {};
       if (from) dateFilter.date.$gte = from;
@@ -108,7 +114,7 @@ router.get('/funnel', adminAuth, async (req, res) => {
         { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', onNull: null } },
       ],
     };
-    const orderFilter = {};
+    const orderFilter = { ...siteQuery };
     if (from || to) {
       const conditions = [];
       if (from) conditions.push({ $gte: [orderDate, from] });
@@ -354,7 +360,7 @@ router.get('/', adminAuth, async (req, res) => {
   try {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 50, 1), 200);
-    const filter = {};
+    const filter = { ...resolveSiteQuery(req.query.site) };
     if (req.query.from || req.query.to) {
       filter.date = {};
       if (req.query.from) filter.date.$gte = req.query.from;

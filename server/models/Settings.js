@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Singleton document - always one settings document with _id='global'
+// One singleton document per site: _id='global' for kaf, _id='perfume' for perfume
 const settingsSchema = new mongoose.Schema({
   _id: { type: String, default: 'global' },
   logo:     { type: String, default: '' },

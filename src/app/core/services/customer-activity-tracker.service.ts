@@ -7,9 +7,15 @@ import { filter } from 'rxjs/operators';
 import { API_CONFIG } from '../config/api.config';
 import { getOrCreateDeviceId, parseDeviceName } from '../utils/device.util';
 import { AuthService } from './auth.service';
+import { store } from '../../../environments/store';
 
 // Router redirects and guard bounces under two seconds do not mean the customer read the page.
 const MIN_DURATION_SECONDS = 2;
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Route titles start with "<brand> - " (legacy "Check" or this store's brand); SeoService titles end with "| <site name>".
+const TITLE_PREFIX = new RegExp(`^(?:Check|${escapeRegExp(store.titleBrand)})\\s*-\\s*`, 'i');
+const TITLE_SUFFIX = new RegExp(`\\s*\\|\\s*(?:Kaf|${escapeRegExp(store.displayNameEn)})\\s*$`, 'i');
 
 interface CurrentEntry {
   path: string;
@@ -82,8 +88,8 @@ export class CustomerActivityTrackerService {
     // product titles also arrive asynchronously from SeoService after loading.
     const rawTitle = this.title.getTitle();
     const title = rawTitle
-      .replace(/^Check\s*-\s*/i, '')
-      .replace(/\s*\|\s*Kaf\s*$/i, '')
+      .replace(TITLE_PREFIX, '')
+      .replace(TITLE_SUFFIX, '')
       .trim();
 
     return {
@@ -113,7 +119,8 @@ export class CustomerActivityTrackerService {
     if (!payload) return;
 
     try {
-      navigator.sendBeacon(this.url, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
+      // sendBeacon cannot set headers, so the store id rides in the query string.
+      navigator.sendBeacon(`${this.url}?site=${store.id}`, new Blob([JSON.stringify(payload)], { type: 'application/json' }));
     } catch { /* best-effort during unload */ }
   }
 }

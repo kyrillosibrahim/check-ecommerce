@@ -25,6 +25,7 @@ import { ICategory } from '../../core/models/category.model';
 import { IBrand } from '../../core/models/brand.model';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { CldImagePipe } from '../../shared/pipes/cld-image.pipe';
+import { store } from '../../../environments/store';
 
 interface IBrandEntry {
   brand: IBrand;
@@ -82,6 +83,8 @@ export class BrandsComponent implements OnInit, AfterViewInit, OnDestroy {
   activeCatId = signal<number | null>(null);
   activeLetter = signal<string | null>(null);
   letters = BRAND_LETTERS;
+  /** Single-category store: brands are already limited to it (BrandService), so no category chips/labels. */
+  readonly isScoped = !!store.productScope;
 
   filtered = computed(() => {
     const categoryId = this.activeCatId();
@@ -119,7 +122,7 @@ export class BrandsComponent implements OnInit, AfterViewInit, OnDestroy {
 
     forkJoin({
       brands: this.brandService.getAll().pipe(catchError(() => of([]))),
-      cats: this.categoryService.getAll().pipe(catchError(() => of([]))),
+      cats: this.isScoped ? of([] as ICategory[]) : this.categoryService.getAll().pipe(catchError(() => of([]))),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ brands, cats }) => {

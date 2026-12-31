@@ -22,6 +22,7 @@ import { NaturalProductsComponent, INaturalProductItem } from './components/natu
 import { SkeletonLoaderComponent } from '../../shared/components/skeleton-loader/skeleton-loader.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { CldImagePipe } from '../../shared/pipes/cld-image.pipe';
+import { store } from '../../../environments/store';
 
 @Component({
   selector: 'app-home',
@@ -43,6 +44,8 @@ export class HomeComponent implements OnInit {
   private seoService = inject(SeoService);
   private translationService = inject(TranslationService);
 
+  /** Single-category store: no categories section. */
+  readonly isScoped = !!store.productScope;
   bestSellingProducts: IProduct[] = [];
   categories: ICategory[] = [];
   brands: IBrand[] = [];
@@ -90,11 +93,15 @@ export class HomeComponent implements OnInit {
       this.belowBrandsBanners = b;
       this.cdr.markForCheck();
     });
-    this.categoryService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(c => {
-      this.categories = c;
+    if (this.isScoped) {
       this.isLoading.set(false);
-      this.cdr.markForCheck();
-    });
+    } else {
+      this.categoryService.getAll().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(c => {
+        this.categories = c;
+        this.isLoading.set(false);
+        this.cdr.markForCheck();
+      });
+    }
 
     this.brandService.getFeaturedBrands().pipe(takeUntilDestroyed(this.destroyRef)).subscribe(brands => {
       this.brands = brands;

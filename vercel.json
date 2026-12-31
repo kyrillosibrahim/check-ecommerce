@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "if [ \"$STORE\" = \"perfume\" ]; then npm run build:perfume; else npm run build; fi",
   "outputDirectory": "dist/e-commerce/browser",
   "redirects": [
     { "source": "/index.csr.html", "destination": "/", "permanent": true },

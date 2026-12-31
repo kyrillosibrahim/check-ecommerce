@@ -14,6 +14,7 @@ const helmet = require('helmet');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const path = require('path');
 const connectDB = require('./config/db');
+const { siteMiddleware } = require('./middleware/site.middleware');
 const productRoutes = require('./routes/product.routes');
 const categoryRoutes = require('./routes/category.routes');
 const brandRoutes = require('./routes/brand.routes');
@@ -140,6 +141,8 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+// Which storefront is calling (X-Site header) — defaults to 'kaf'.
+app.use('/api', siteMiddleware);
 
 // Apply rate limiters: strict on auth, broad on the rest of the API.
 app.use('/api/auth', authPeerLimiter, authLimiter);

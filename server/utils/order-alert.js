@@ -1,4 +1,5 @@
 const { Resend } = require('resend');
+const { SITE_NAMES } = require('../middleware/site.middleware');
 
 const resend = process.env.RESEND_API_KEY
   ? new Resend(process.env.RESEND_API_KEY)
@@ -100,6 +101,7 @@ const buildOrderAlertEmail = (order) => {
   const discountRows = buildDiscountRows(orderData);
   const notes = String(orderData.notes ?? '').trim();
   const invoiceUrl = `${DASHBOARD_URL}/invoices/${encodeURIComponent(orderData.id)}`;
+  const siteName = SITE_NAMES[orderData.site || 'kaf'] || SITE_NAMES.kaf;
   const subject = `🛒 طلب جديد ${orderData.id} — ${subjectName} — ${formatEgp(orderData.total)}`;
 
   const html = `<!doctype html>
@@ -111,7 +113,7 @@ const buildOrderAlertEmail = (order) => {
         <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;background-color:#ffffff;border-collapse:collapse;">
           <tr>
             <td style="padding:22px 24px;background-color:#3582b8;color:#ffffff;text-align:right;">
-              <div style="font-size:22px;font-weight:bold;line-height:1.5;">طلب جديد على كاف 🛒</div>
+              <div style="font-size:22px;font-weight:bold;line-height:1.5;">طلب جديد على ${siteName} 🛒</div>
               <div style="margin-top:5px;font-size:13px;line-height:1.7;">رقم الطلب <span dir="ltr" style="display:inline-block;">${escapeHtml(orderData.id)}</span> · ${escapeHtml(cairoTime)}</div>
             </td>
           </tr>
@@ -175,7 +177,7 @@ const buildOrderAlertEmail = (order) => {
             </td>
           </tr>
           <tr>
-            <td align="center" style="padding:6px 24px 20px;color:#9ca3af;font-size:11px;">تنبيه تلقائي من متجر كاف</td>
+            <td align="center" style="padding:6px 24px 20px;color:#9ca3af;font-size:11px;">تنبيه تلقائي من متجر ${siteName}</td>
           </tr>
         </table>
       </td>

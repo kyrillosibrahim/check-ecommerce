@@ -1,3 +1,5 @@
+import { store } from '../../../../environments/store';
+
 export const AR_TRANSLATIONS: Record<string, string> = {
   // ── Header / Nav ──
   'nav.home': 'الرئيسية',
@@ -54,7 +56,7 @@ export const AR_TRANSLATIONS: Record<string, string> = {
   // ── SEO ──
   'seo.products_description': 'تصفح جميع المنتجات المتاحة بأفضل الأسعار. فلاتر متقدمة للبحث حسب القسم والعلامة التجارية.',
   'seo.offers_description': 'اكتشف أقوى العروض والخصومات على جميع المنتجات. وفر أكثر مع عروض حصرية يومية.',
-  'seo.home_description': 'Check - متجرك الإلكتروني للتسوق أونلاين. اكتشف أفضل المنتجات بأفضل الأسعار مع شحن سريع لجميع محافظات مصر.',
+  'seo.home_description': store.description,
   'seo.categories_description': 'تصفح جميع الأقسام والأقسام الفرعية وأشهر الماركات.',
   'seo.brands_description': 'تصفح جميع العلامات التجارية المتوفرة في كل قسم.',
 
@@ -91,7 +93,7 @@ export const AR_TRANSLATIONS: Record<string, string> = {
   'footer.email': 'checkinfo@gmail.com',
   'footer.phone': '+20 1272166741',
   'footer.hours': 'متاح 24 ساعة طوال أيام الأسبوع',
-  'footer.rights': 'check . جميع الحقوق محفوظة.',
+  'footer.rights': `${store.titleBrand} . جميع الحقوق محفوظة.`,
   'footer.privacy': 'سياسة الخصوصية',
   'footer.terms': 'شروط الخدمة',
   'footer.refund': 'سياسة الاسترجاع',
@@ -266,7 +268,7 @@ export const AR_TRANSLATIONS: Record<string, string> = {
   'cart.promo_success': 'كود صحيح — تم تفعيل الكود على الفاتورة',
   'cart.promo_discount': 'خصم الكود',
   'cart.shipped_from': 'طلب يشحن من مخزن',
-  'cart.shop_name': 'كاف',
+  'cart.shop_name': store.displayName,
   'cart.delete_products': 'حذف المنتجات',
   'cart.show_less': 'عرض أقل',
   'cart.show_more': 'عرض أكثر',

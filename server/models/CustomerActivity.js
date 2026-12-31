@@ -14,6 +14,7 @@ const customerActivitySchema = new mongoose.Schema(
     date:            { type: String, required: true }, // YYYY-MM-DD, mirrors SiteVisit.date
     ipAddress:       { type: String, default: '' },
     userAgent:       { type: String, default: '' },
+    site:            { type: String, default: 'kaf' },
   },
   { timestamps: true }
 );

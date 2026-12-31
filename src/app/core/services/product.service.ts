@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, Observable, map, of, catchError, retry, shareReplay, tap } from 'rxjs';
 import { IProduct } from '../models/product.model';
 import { API_CONFIG } from '../config/api.config';
+import { store } from '../../../environments/store';
 
 const SERVER_URL = API_CONFIG.baseUrl;
 
@@ -16,7 +17,7 @@ export class ProductService {
 
   private ensureLoaded(): Observable<IProduct[]> {
     if (!this.loadOnce$) {
-      this.loadOnce$ = this.http.get<any[]>(`${SERVER_URL}/api/products`).pipe(
+      this.loadOnce$ = this.http.get<any[]>(`${SERVER_URL}/api/products`, { params: this.applyScope(new HttpParams()) }).pipe(
         retry({ count: 2, delay: 800 }),
         map(list => list.map(p => this.mapServerProduct(p))),
         tap(mapped => this.productsSubject.next(mapped)),
@@ -30,6 +31,14 @@ export class ProductService {
       this.loadOnce$.subscribe();
     }
     return this.loadOnce$;
+  }
+
+  /** Single-category storefronts (store.productScope) always query their own category, whatever the caller asked. */
+  private applyScope(params: HttpParams): HttpParams {
+    const scope = store.productScope;
+    if (!scope) return params;
+    params = params.set('category', scope.category);
+    return scope.subcategory ? params.set('subcategory', scope.subcategory) : params.delete('subcategory');
   }
 
   mapServerProduct(sp: any): IProduct {
@@ -114,6 +123,19 @@ export class ProductService {
     this.ensureLoaded();
   }
 
+  /**
+   * Lower-cased brand names with at least one product in this store (store.productScope).
+   * null = no filtering: full catalogue, or the products failed to load.
+   */
+  inScopeBrandNames(): Observable<Set<string> | null> {
+    if (!store.productScope) return of(null);
+    return this.ensureLoaded().pipe(
+      map(products => products.length
+        ? new Set(products.map(p => (p.brand || '').trim().toLowerCase()).filter(Boolean))
+        : null)
+    );
+  }
+
   getAll(): Observable<IProduct[]> {
     this.ensureLoaded();
     return this.products$;
@@ -184,6 +206,7 @@ export class ProductService {
     if (filters.hasDiscount) params = params.set('hasDiscount', 'true');
     if (filters.sort && filters.sort !== 'default') params = params.set('sort', filters.sort);
     if (filters.seed) params = params.set('seed', filters.seed.toString());
+    params = this.applyScope(params);
 
     return this.http.get<any>(`${SERVER_URL}/api/products`, { params }).pipe(
       map(res => {

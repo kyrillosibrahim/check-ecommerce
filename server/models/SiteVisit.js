@@ -9,6 +9,7 @@ const siteVisitSchema = new mongoose.Schema(
     date:       { type: String, required: true, index: true }, // YYYY-MM-DD
     visitCount: { type: Number, default: 1 },
     lastVisitAt: { type: Date, default: Date.now },
+    site:       { type: String, default: 'kaf' },
   },
   { timestamps: true }
 );

@@ -1,6 +1,7 @@
 const express = require('express');
 const SiteVisit = require('../models/SiteVisit');
 const { adminAuth } = require('../middleware/auth.middleware');
+const { resolveSiteQuery } = require('../middleware/site.middleware');
 
 const router = express.Router();
 
@@ -25,7 +26,7 @@ router.post('/', async (req, res) => {
           ipAddress: ip,
           lastVisitAt: new Date(),
         },
-        $setOnInsert: { deviceId, date: today },
+        $setOnInsert: { deviceId, date: today, site: req.site },
       },
       { upsert: true, new: true }
     );
@@ -36,11 +37,11 @@ router.post('/', async (req, res) => {
   }
 });
 
-// GET /api/site-visits?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=200  — admin only
+// GET /api/site-visits?from=YYYY-MM-DD&to=YYYY-MM-DD&limit=200&site=kaf|perfume  — admin only
 router.get('/', adminAuth, async (req, res) => {
   try {
     const limit = Math.min(parseInt(req.query.limit, 10) || 200, 1000);
-    const filter = {};
+    const filter = { ...resolveSiteQuery(req.query.site) };
     if (req.query.from || req.query.to) {
       filter.date = {};
       if (req.query.from) filter.date.$gte = req.query.from;
