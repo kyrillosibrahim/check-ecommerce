@@ -23,7 +23,7 @@
           <div class="mb-3">
             @if (product.isWholesaleOffer) {
               <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold fs-5" style="color: var(--sz-accent);">{{ (product.wholesalePrice || product.price) | egpCurrency }}</span>
+                <span class="fw-bold fs-5" style="color: var(--sz-accent-ink);">{{ (product.wholesalePrice || product.price) | egpCurrency }}</span>
                 @if (product.originalPrice && product.originalPrice > (product.wholesalePrice || 0)) {
                   <span class="text-decoration-line-through text-muted">{{ product.originalPrice | egpCurrency }}</span>
                 }
@@ -36,12 +36,12 @@
               }
             } @else if (hasDiscount(product)) {
               <div class="d-flex align-items-center gap-2">
-                <span class="fw-bold fs-5" style="color: var(--sz-accent);">{{ (product.discountedPrice || (product | discountPrice)) | egpCurrency }}</span>
+                <span class="fw-bold fs-5" style="color: var(--sz-accent-ink);">{{ (product.discountedPrice || (product | discountPrice)) | egpCurrency }}</span>
                 <span class="text-decoration-line-through text-muted">{{ (product.originalPrice || product.price) | egpCurrency }}</span>
                 <span style="direction: ltr;" class="badge bg-danger">% {{ product.discountPercentage }} -</span>
               </div>
             } @else {
-              <span class="fw-bold fs-5" style="color: var(--sz-accent);">{{ product.price | egpCurrency }}</span>
+              <span class="fw-bold fs-5" style="color: var(--sz-accent-ink);">{{ product.price | egpCurrency }}</span>
             }
           </div>
 

@@ -20,7 +20,7 @@
   gap: 12px;
   padding: 16px 20px;
   background: linear-gradient(135deg, var(--sz-accent) 0%, var(--sz-accent-hover) 100%);
-  color: #fff;
+  color: var(--sz-on-accent);
 
   h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
   p  { margin: 2px 0 0; font-size: 0.78rem; opacity: 0.92; }
@@ -145,7 +145,7 @@
   padding: 5px 12px;
   border: 1.5px solid var(--sz-accent);
   background: transparent;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   border-radius: 8px;
   font-size: 0.74rem;
   font-weight: 600;
@@ -243,7 +243,7 @@
 
 .dom-pay-icon {
   font-size: 1.3rem;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   opacity: 0.7;
 }
 
@@ -277,7 +277,7 @@
 .dom-buy-btn {
   padding: 13px 20px;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   border: none;
   border-radius: 12px;
   font-size: 0.95rem;

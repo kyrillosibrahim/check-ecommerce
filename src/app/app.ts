@@ -12,6 +12,7 @@ import { SiteSettingsService } from './core/services/settings.service';
 import { SiteVisitService } from './core/services/site-visit.service';
 import { CustomerActivityTrackerService } from './core/services/customer-activity-tracker.service';
 import { AuthDrawerService } from './core/services/auth-drawer.service';
+import { accentInk, accentRgb, onAccent } from './core/utils/accent.util';
 
 @Component({
   selector: 'app-root',
@@ -95,6 +96,17 @@ export class App implements OnInit {
     } else {
       if (accentLight) root.style.setProperty('--sz-accent', accentLight);
       if (accentHoverLight) root.style.setProperty('--sz-accent-hover', accentHoverLight);
+    }
+
+    // Derived colors keep any accent readable (text on the accent, accent as text, rgb tints)
+    const accent = (isDark ? accentDark : accentLight).trim();
+    if (accent) {
+      const onColor = onAccent(accent);
+      root.style.setProperty('--sz-on-accent', onColor);
+      root.style.setProperty('--sz-on-accent-invert', onColor === '#ffffff' ? '1' : '0');
+      root.style.setProperty('--sz-accent-ink', accentInk(accent, isDark));
+      const rgb = accentRgb(accent);
+      if (rgb) root.style.setProperty('--sz-accent-rgb', rgb);
     }
   }
 }

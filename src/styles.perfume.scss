@@ -1,0 +1,27 @@
+/* Perfume store accent defaults (loaded after styles.scss only in the perfume builds)
+   so the page starts in the store's colors before the API settings arrive. */
+:root,
+[data-bs-theme="light"] {
+  --sz-accent: #feee00;
+  --sz-accent-hover: #e6d600;
+  --sz-on-accent: #111111;
+  --sz-on-accent-invert: 0;
+  --sz-accent-ink: #7f7700;
+  --sz-accent-rgb: 254, 238, 0;
+  --sz-shimmer: #fff7a8;
+  --sz-logo-filter: brightness(0);
+  --sz-logo-filter-on-dark: brightness(0) saturate(100%) invert(86%) sepia(83%) saturate(1352%) hue-rotate(1deg) brightness(104%) contrast(104%);
+}
+
+[data-bs-theme="dark"] {
+  --sz-accent: #feee00;
+  --sz-accent-hover: #fff34d;
+  --sz-on-accent: #111111;
+  --sz-on-accent-invert: 0;
+  --sz-accent-ink: #feee00;
+  --sz-accent-rgb: 254, 238, 0;
+  --sz-shimmer: #fff7a8;
+  /* Dark surfaces: the logo turns yellow instead of black. */
+  --sz-logo-filter: var(--sz-logo-filter-on-dark);
+  --sz-logo-filter-on-dark: brightness(0) saturate(100%) invert(86%) sepia(83%) saturate(1352%) hue-rotate(1deg) brightness(104%) contrast(104%);
+}

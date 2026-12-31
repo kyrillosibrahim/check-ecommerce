@@ -120,7 +120,7 @@
   transition: color 0.15s;
 
   &:hover {
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
   }
 
   input[type="checkbox"] {
@@ -147,7 +147,7 @@
   transition: color 0.15s;
 
   &:hover {
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
   }
 
   input[type="radio"] {
@@ -218,7 +218,7 @@
   gap: 0.3rem;
   padding: 0.3rem 0.6rem;
   background: var(--sz-accent, #1bbc9b);
-  color: #fff;
+  color: var(--sz-on-accent);
   border-radius: 5px;
   font-size: 0.78rem;
   font-weight: 500;
@@ -231,7 +231,7 @@
   justify-content: center;
   border: none;
   background: rgba(255, 255, 255, 0.25);
-  color: #fff;
+  color: var(--sz-on-accent);
   border-radius: 50%;
   width: 18px;
   height: 18px;
@@ -248,7 +248,7 @@
 
 .clear-all-btn {
   font-size: 0.78rem;
-  color: var(--sz-accent, #1bbc9b) !important;
+  color: var(--sz-accent-ink, #1bbc9b) !important;
   font-weight: 600;
   padding: 0;
 
@@ -300,7 +300,7 @@
 
   i:first-child {
     font-size: 0.95rem;
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     transition: color 0.18s ease;
   }
 
@@ -320,7 +320,7 @@
 
     .hfilter-caret {
       transform: rotate(180deg);
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
     }
   }
 
@@ -330,7 +330,7 @@
     background: rgba(var(--sz-accent-rgb), 0.12);
     color: color-mix(in srgb, var(--sz-accent), black 20%);
 
-    i:first-child { color: var(--sz-accent); }
+    i:first-child { color: var(--sz-accent-ink); }
   }
 }
 
@@ -342,7 +342,7 @@
   height: 18px;
   padding: 0 5px;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   border-radius: 9px;
   font-size: 0.7rem;
   font-weight: 700;
@@ -417,7 +417,7 @@
   border: 1.5px solid var(--sz-accent);
   border-radius: 8px;
   background-color: var(--sz-bg-card, #fff);
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   font-weight: 600;
   font-size: 0.85rem;
   cursor: pointer;
@@ -437,7 +437,7 @@
   padding: 0 5px;
   border-radius: 50%;
   background-color: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-size: 0.7rem;
   font-weight: 700;
   line-height: 1;

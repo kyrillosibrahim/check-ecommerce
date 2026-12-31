@@ -31,7 +31,7 @@
   gap: 12px;
   padding: 20px 18px;
   background: linear-gradient(135deg, var(--sz-accent) 0%, var(--sz-accent-hover) 100%);
-  color: #fff;
+  color: var(--sz-on-accent);
 }
 
 .sidebar-avatar {
@@ -91,11 +91,11 @@
 
   i:first-child { font-size: 1.05rem; flex-shrink: 0; }
 
-  &:hover { background: var(--sz-bg-secondary); color: var(--sz-accent); }
+  &:hover { background: var(--sz-bg-secondary); color: var(--sz-accent-ink); }
 
   &.active {
     background: color-mix(in srgb, var(--sz-accent) 10%, transparent);
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     font-weight: 700;
   }
 }
@@ -298,7 +298,7 @@
   transition: background 0.15s, color 0.15s;
   font-size: 0.82rem;
 
-  &:hover { background: color-mix(in srgb, var(--sz-accent) 10%, transparent); color: var(--sz-accent); }
+  &:hover { background: color-mix(in srgb, var(--sz-accent) 10%, transparent); color: var(--sz-accent-ink); }
 }
 
 // ══ Password ══
@@ -316,7 +316,7 @@
   padding: 0;
   margin-bottom: 0;
 
-  .bi-shield-lock { color: var(--sz-accent); font-size: 1.05rem; }
+  .bi-shield-lock { color: var(--sz-accent-ink); font-size: 1.05rem; }
   .toggle-chevron { font-size: 0.75rem; color: var(--sz-text-muted); }
 }
 
@@ -337,7 +337,7 @@
 .btn-primary-pf {
   padding: 10px 28px;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   border: none;
   border-radius: 10px;
   font-size: 0.85rem;
@@ -391,7 +391,7 @@
   height: 38px;
   border-radius: 50%;
   background: color-mix(in srgb, var(--sz-accent) 12%, transparent);
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -435,7 +435,7 @@
   inset-inline-end: 14px;
   background: transparent;
   border: none;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -456,7 +456,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
@@ -482,7 +482,7 @@
   padding: 6px 14px;
   border: 1.5px solid var(--sz-accent);
   background: transparent;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   border-radius: 8px;
   font-size: 0.78rem;
   font-weight: 600;
@@ -539,7 +539,7 @@
 
     &.active {
       background: transparent;
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
       border-bottom-color: var(--sz-accent);
     }
   }

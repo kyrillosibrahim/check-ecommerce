@@ -64,7 +64,7 @@
 
   &.active {
     background: #fff;
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     font-weight: 700;
 
     &::before {
@@ -128,7 +128,7 @@
 .pane-view-all {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   text-decoration: none;
   white-space: nowrap;
 }

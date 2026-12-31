@@ -48,7 +48,7 @@
   padding: 4px 8px;
   border-radius: 4px;
   background-color: var(--sz-accent, #0d6efd);
-  color: #fff;
+  color: var(--sz-on-accent);
   white-space: nowrap;
 }
 
@@ -147,7 +147,7 @@
   &:hover {
     transform: scale(1.1);
     background: var(--sz-accent, #6a8f6b);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 }
 
@@ -277,7 +277,7 @@
 
   &:hover {
     background: var(--sz-accent, #6a8f6b);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 }
 

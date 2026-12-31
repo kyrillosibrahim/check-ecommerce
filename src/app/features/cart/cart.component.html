@@ -154,7 +154,7 @@
 
             <div class="d-flex justify-content-between mb-4">
               <span class="fw-bold fs-5">{{ 'cart.total' | translate }}</span>
-              <span class="fw-bold fs-5" style="color: var(--sz-accent);">
+              <span class="fw-bold fs-5" style="color: var(--sz-accent-ink);">
                 @if (promoApplied()) {
                   {{ (cartService.cartTotal$ | async)! - (promoDiscount$ | async)! | egpCurrency }}
                 } @else {

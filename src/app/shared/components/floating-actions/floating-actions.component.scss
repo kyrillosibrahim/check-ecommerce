@@ -63,7 +63,7 @@
   border-radius: 50%;
   border: none;
   background: var(--sz-accent, #dc3545);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-size: 1.5rem;
   cursor: pointer;
   display: flex;

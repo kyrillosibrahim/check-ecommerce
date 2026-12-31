@@ -72,16 +72,16 @@ h6 {
 
 .zahra-seller {
   font-size: 0.78rem;
-  color: var(--sz-accent, #d62f2f);
+  color: var(--sz-accent-ink, #d62f2f);
   font-weight: 500;
 
   .seller-label {
-    color: var(--sz-accent, #d62f2f);
+    color: var(--sz-accent-ink, #d62f2f);
     margin-inline-end: 4px;
   }
 
   .seller-name {
-    color: var(--sz-accent, #d62f2f);
+    color: var(--sz-accent-ink, #d62f2f);
     font-weight: 600;
   }
 }
@@ -115,7 +115,7 @@ h6 {
 }
 
 .zahra-line-total {
-  color: var(--sz-accent, #d62f2f);
+  color: var(--sz-accent-ink, #d62f2f);
   font-weight: 700;
   font-size: 0.92rem;
   white-space: nowrap;
@@ -128,7 +128,7 @@ h6 {
   white-space: nowrap;
 
   &.no-discount {
-    color: var(--sz-accent, #d62f2f);
+    color: var(--sz-accent-ink, #d62f2f);
     font-weight: 700;
     font-size: 0.92rem;
     text-decoration: none;
@@ -136,7 +136,7 @@ h6 {
 }
 
 .zahra-unit-price {
-  color: var(--sz-accent, #d62f2f);
+  color: var(--sz-accent-ink, #d62f2f);
   font-weight: 700;
   font-size: 0.92rem;
   white-space: nowrap;
@@ -225,11 +225,11 @@ h6 {
     color: #555;
 
     &.active {
-      color: var(--sz-accent, #d62f2f);
+      color: var(--sz-accent-ink, #d62f2f);
     }
   }
 
   &.zahra-remove {
-    color: var(--sz-accent, #d62f2f);
+    color: var(--sz-accent-ink, #d62f2f);
   }
 }

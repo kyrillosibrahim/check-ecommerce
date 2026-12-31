@@ -38,7 +38,7 @@
     background: rgba(27, 188, 155, 0.06);
 
     .category-name {
-      color: var(--sz-accent, #1bbc9b);
+      color: var(--sz-accent-ink, #1bbc9b);
       font-weight: 700;
     }
   }
@@ -100,13 +100,13 @@
 
   &:hover {
     border-color: var(--sz-accent, #1bbc9b);
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
   }
 
   &.active {
     background: var(--sz-accent, #1bbc9b);
     border-color: var(--sz-accent, #1bbc9b);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 }
 
@@ -131,13 +131,13 @@
 
   &:hover {
     border-color: var(--sz-accent, #1bbc9b);
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
   }
 
   &.active {
     background: var(--sz-accent, #1bbc9b);
     border-color: var(--sz-accent, #1bbc9b);
-    color: #fff;
+    color: var(--sz-on-accent);
     font-weight: 600;
   }
 }
@@ -165,13 +165,13 @@
 
   &:hover {
     border-color: var(--sz-accent, #1bbc9b);
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
   }
 
   &.active {
     background: var(--sz-accent, #1bbc9b);
     border-color: var(--sz-accent, #1bbc9b);
-    color: #fff;
+    color: var(--sz-on-accent);
     font-weight: 600;
   }
 }

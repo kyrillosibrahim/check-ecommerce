@@ -14,7 +14,7 @@
   i {
     font-size: 2rem;
     flex-shrink: 0;
-    color: var(--sz-accent, #3582b8) !important;
+    color: var(--sz-accent) !important;
 
   }
 
@@ -45,7 +45,7 @@
 }
 
 .footer-heading {
-  color: var(--sz-accent, #3582b8);
+  color: var(--sz-accent);
   font-size: 0.9rem;
   font-weight: 700;
   margin-bottom: 1rem;
@@ -138,8 +138,8 @@
 }
 
 .footer-bottom {
-  background: linear-gradient(135deg, var(--sz-accent, #3582b8), var(--sz-accent-hover, #3CB371)) !important;
-  color: #fff;
+  background: linear-gradient(135deg, var(--sz-accent), var(--sz-accent-hover)) !important;
+  color: var(--sz-on-accent);
   margin: 0 calc(var(--bs-gutter-x) * -0.5);
   display: flex;
   justify-content: space-between;
@@ -149,7 +149,7 @@
   gap: 0.75rem;
 
   .footer-text {
-    color: #fff;
+    color: var(--sz-on-accent);
     font-weight: 600;
   }
 }

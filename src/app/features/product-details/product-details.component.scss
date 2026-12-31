@@ -194,7 +194,7 @@
     gap: 0.35rem;
     background: var(--sz-accent);
     border: 1.5px solid var(--sz-accent);
-    color: #fff;
+    color: var(--sz-on-accent);
     padding: 0.45rem 1.1rem;
     border-radius: 8px;
     font-size: 0.85rem;
@@ -452,7 +452,7 @@
 .our-site-badge {
   display: inline-block;
   background-color: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   padding: 0.3rem 0.75rem;
   border-radius: 6px;
   font-weight: 700;
@@ -466,7 +466,7 @@
   white-space: nowrap;
 
   &--ours {
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
   }
 }
 
@@ -529,7 +529,7 @@
   padding: 0.45rem 1rem;
   border-radius: 8px;
   background-color: var(--sz-accent, #1bbc9b);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
@@ -539,7 +539,7 @@
 
   &:hover {
     background-color: var(--sz-accent-hover, var(--sz-accent));
-    color: #fff;
+    color: var(--sz-on-accent);
     transform: translateY(-1px);
   }
 }
@@ -566,7 +566,7 @@
   border: 1.5px solid var(--sz-accent);
   border-radius: 5px;
   background-color: var(--sz-accent);
-  color: white;
+  color: var(--sz-on-accent);
   font-weight: 600;
   font-size: 0.8rem;
   line-height: 1;
@@ -577,7 +577,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--sz-on-accent);
     font-size: 1.1rem;
     line-height: 1;
   }
@@ -688,7 +688,7 @@
   display: grid;
   place-items: center;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-size: 1.25rem;
   padding: 0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
@@ -765,7 +765,7 @@
 .sticky-buy-bar__price {
   font-size: 0.95rem;
   font-weight: 700;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
 
   @media (max-width: 768px) {
     font-size: 0.85rem;
@@ -806,7 +806,7 @@
 
   &:hover:not(:disabled) {
     background: var(--sz-accent);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 
   &:disabled {
@@ -835,7 +835,7 @@
   justify-content: center;
   gap: 0.4rem;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   border: none;
   border-radius: 8px;
   padding: 0.55rem 1.2rem;
@@ -916,7 +916,7 @@
   &--active {
     background: var(--sz-accent, #1bbc9b);
     border-color: var(--sz-accent, #1bbc9b);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 
   &--swatch {
@@ -1041,7 +1041,7 @@
     color: var(--sz-text-secondary);
 
     a {
-      color: var(--sz-accent, #1bbc9b);
+      color: var(--sz-accent-ink, #1bbc9b);
       font-weight: 700;
       text-decoration: none;
       margin-inline-start: 4px;
@@ -1074,7 +1074,7 @@
     flex-shrink: 0;
     border-radius: 50%;
     background: var(--sz-accent, #1bbc9b);
-    color: #fff;
+    color: var(--sz-on-accent);
     font-weight: 700;
     font-size: 1.1rem;
     display: flex;
@@ -1114,7 +1114,7 @@
     border: none;
     background: none;
     padding: 0;
-    color: var(--sz-accent, #1bbc9b);
+    color: var(--sz-accent-ink, #1bbc9b);
     font-weight: 700;
     font-size: 0.82rem;
     cursor: pointer;
@@ -1138,13 +1138,13 @@
     cursor: pointer;
     transition: all 0.2s ease;
 
-    &:hover { border-color: var(--sz-accent, #1bbc9b); color: var(--sz-accent, #1bbc9b); }
+    &:hover { border-color: var(--sz-accent, #1bbc9b); color: var(--sz-accent-ink, #1bbc9b); }
 
     /* Voted: stay outlined (no fill); the filled thumb icon signals the active state */
     &.active {
       border-color: var(--sz-accent, #1bbc9b);
       background: transparent;
-      color: var(--sz-accent, #1bbc9b);
+      color: var(--sz-accent-ink, #1bbc9b);
     }
   }
 

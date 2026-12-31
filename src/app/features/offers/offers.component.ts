@@ -17,6 +17,7 @@ import { ProductCardComponent } from '../../shared/components/product-card/produ
 import { LightRaysComponent } from './light-rays.component';
 import { TranslatePipe } from '../../shared/pipes/translate.pipe';
 import { CldImagePipe } from '../../shared/pipes/cld-image.pipe';
+import { parseHex } from '../../core/utils/accent.util';
 
 const ITEMS_PER_PAGE = 36;
 
@@ -46,6 +47,9 @@ export class OffersComponent implements OnInit, AfterViewInit, OnDestroy {
   private seoService = inject(SeoService);
   private platformId = inject(PLATFORM_ID);
   private destroyRef = inject(DestroyRef);
+
+  /** Light rays follow the store accent (WebGL needs a hex color; falls back to the old blue) */
+  raysColor = this.readAccentHex('#4dabf7');
 
   banners = signal<IBanner[]>([]);
   products: IProduct[] = [];
@@ -471,5 +475,12 @@ export class OffersComponent implements OnInit, AfterViewInit, OnDestroy {
         break;
     }
     return result;
+  }
+
+  private readAccentHex(fallback: string): string {
+    if (!isPlatformBrowser(this.platformId)) return fallback;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--sz-accent').trim();
+    const rgb = parseHex(accent);
+    return rgb ? '#' + rgb.map(c => c.toString(16).padStart(2, '0')).join('') : fallback;
   }
 }

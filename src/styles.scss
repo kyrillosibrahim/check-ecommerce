@@ -30,7 +30,14 @@
   --sz-shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.15);
   --sz-accent: #3582b8;
   --sz-accent-hover: #3582b8;
-  --sz-accent-rgb: 46, 139, 87;
+  --sz-accent-rgb: 53, 130, 184;
+  --sz-on-accent: #fff;
+  --sz-on-accent-invert: 1;
+  --sz-shimmer: #9ec5ff;
+  /* Recolors the monochrome logo: on light surfaces / on the always-dark footer. */
+  --sz-logo-filter: brightness(0) saturate(100%) invert(41%) sepia(54%) saturate(550%) hue-rotate(162deg) brightness(99%) contrast(95%);
+  --sz-logo-filter-on-dark: var(--sz-logo-filter);
+  --sz-accent-ink: var(--sz-accent);
   --sz-hero-overlay: rgba(0, 0, 0, 0.35);
   --sz-skeleton-base: #E3E6E6;
   --sz-skeleton-shine: #F3F4F4;
@@ -49,7 +56,14 @@
   --sz-shadow-hover: 0 4px 20px rgba(0, 0, 0, 0.65);
   --sz-accent: #3582b8;
   --sz-accent-hover: #024cb2;
-  --sz-accent-rgb: 46, 139, 87;
+  --sz-accent-rgb: 53, 130, 184;
+  --sz-on-accent: #fff;
+  --sz-on-accent-invert: 1;
+  --sz-shimmer: #9ec5ff;
+  /* Recolors the monochrome logo: on light surfaces / on the always-dark footer. */
+  --sz-logo-filter: brightness(0) saturate(100%) invert(41%) sepia(54%) saturate(550%) hue-rotate(162deg) brightness(99%) contrast(95%);
+  --sz-logo-filter-on-dark: var(--sz-logo-filter);
+  --sz-accent-ink: var(--sz-accent);
   --sz-hero-overlay: rgba(0, 0, 0, 0.55);
   --sz-skeleton-base: #2A3A48;
   --sz-skeleton-shine: #3A4E60;
@@ -108,11 +122,14 @@ input[type="password"] {
 ::-webkit-scrollbar-thumb:hover { background: var(--sz-text-secondary); }
 
 a {
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   text-decoration: none;
   transition: color 0.2s ease;
-  &:hover { color: var(--sz-accent-hover); }
+  &:hover { color: var(--sz-accent-ink); }
 }
+
+/* Dark page: the hover shade is a readable text color on its own */
+:where([data-bs-theme="dark"]) a:hover { color: var(--sz-accent-hover); }
 
 /* Skeleton Loading Animation */
 @keyframes skeleton-shimmer {
@@ -171,11 +188,11 @@ a {
 .text-shimmer {
   background: linear-gradient(
     90deg,
-    var(--sz-accent) 0%,
-    var(--sz-accent) 40%,
-    #9ec5ff 50%,
-    var(--sz-accent) 60%,
-    var(--sz-accent) 100%
+    var(--sz-accent-ink) 0%,
+    var(--sz-accent-ink) 40%,
+    var(--sz-shimmer) 50%,
+    var(--sz-accent-ink) 60%,
+    var(--sz-accent-ink) 100%
   );
   background-size: 200% 100%;
   -webkit-background-clip: text;
@@ -203,7 +220,7 @@ a {
 
 .price-current {
   font-weight: 700;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   font-size: 0.95rem;
 }
 
@@ -234,12 +251,12 @@ a {
   }
 
   .badge.bg-primary.bg-opacity-10 {
-    background-color: rgba(13, 110, 253, 0.15) !important;
+    background-color: rgba(var(--sz-accent-rgb), 0.15) !important;
   }
 
   .breadcrumb-item a {
     color: #495057;
-    &:hover { color: var(--sz-accent); }
+    &:hover { color: var(--sz-accent-ink); }
   }
 
   .breadcrumb-item.active {
@@ -265,14 +282,14 @@ a {
   }
 
   .btn-primary {
-    background-color: #3582b8;
-    border: 1.5px solid #3582b8;
-    color: #fff;
+    background-color: var(--sz-accent);
+    border: 1.5px solid var(--sz-accent);
+    color: var(--sz-on-accent);
 
     &:hover, &:focus {
-      background-color: #3582b8;
-      border-color: #3582b8;
-      color: #fff;
+      background-color: var(--sz-accent);
+      border-color: var(--sz-accent);
+      color: var(--sz-on-accent);
     }
   }
 
@@ -333,6 +350,11 @@ body.swal2-shown {
   z-index: 1100 !important;
 }
 
+/* Confirm buttons colored with the accent (confirmButtonColor: 'var(--sz-accent)') */
+.swal2-confirm[style*="var(--sz-accent)"] {
+  --swal2-confirm-button-color: var(--sz-on-accent);
+}
+
 /* ---------- SweetAlert2 Cart Toast ---------- */
 .cart-toast {
   .swal2-title {
@@ -383,7 +405,7 @@ body.swal2-shown {
 
     &:hover {
       background-color: var(--sz-bg-secondary) !important;
-      color: var(--sz-accent) !important;
+      color: var(--sz-accent-ink) !important;
     }
   }
 }
@@ -409,7 +431,7 @@ body.swal2-shown {
   align-items: center;
   justify-content: center;
   background: rgba(var(--sz-accent-rgb), 0.12);
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -492,7 +514,7 @@ body.swal2-shown {
     align-items: center;
     justify-content: center;
     background: var(--sz-accent);
-    color: #fff;
+    color: var(--sz-on-accent);
     font-size: 0.72rem;
   }
 }

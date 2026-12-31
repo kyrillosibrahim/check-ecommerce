@@ -11,7 +11,7 @@
 /* ── Top Bar ──────────────────────────── */
 .top-bar {
   background-color: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-size: 0.75rem;
   padding-block: 0.35rem;
   z-index: 1091;
@@ -19,25 +19,25 @@
 }
 
 .top-bar-link {
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--sz-on-accent) 85%, transparent);
   text-decoration: none;
   font-size: 0.75rem;
   transition: color 0.2s;
 
   &:hover {
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 }
 
 .top-bar-divider {
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in srgb, var(--sz-on-accent) 40%, transparent);
   font-size: 0.7rem;
 }
 
 .top-bar-btn {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--sz-on-accent) 85%, transparent);
   font-size: 0.75rem;
   cursor: pointer;
   padding: 0.15rem 0.5rem;
@@ -45,7 +45,7 @@
   transition: all 0.2s;
 
   &:hover {
-    color: #fff;
+    color: var(--sz-on-accent);
     background: rgba(255, 255, 255, 0.15);
   }
 }
@@ -63,7 +63,7 @@
   text-decoration: none;
 
   &:hover {
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
   }
 }
 
@@ -75,7 +75,7 @@
   transition: color 0.2s ease;
 
   &:hover, &.active {
-    color: var(--sz-accent) !important;
+    color: var(--sz-accent-ink) !important;
   }
 }
 
@@ -106,7 +106,7 @@
   line-height: 1;
 
   &:hover, &.header-action-active {
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     background: var(--sz-bg-secondary);
   }
 }
@@ -162,7 +162,7 @@
   .header-logo {
     height: 45px;
     /* White brand mark so it reads on the accent-colored header */
-    filter: brightness(0) invert(1) !important;
+    filter: brightness(0) invert(var(--sz-on-accent-invert, 1)) !important;
   }
 
   /* Mobile header themed with the site's accent colour (matches the bottom nav) */
@@ -205,12 +205,12 @@
   }
 
   .nav-icon {
-    color: #fff;
-    &:hover { color: rgba(255, 255, 255, 0.85); }
+    color: var(--sz-on-accent);
+    &:hover { color: color-mix(in srgb, var(--sz-on-accent) 85%, transparent); }
   }
 
   .navbar-toggler-icon {
-    filter: brightness(0) invert(1);
+    filter: brightness(0) invert(var(--sz-on-accent-invert, 1));
   }
 }
 .logo-spinner {
@@ -280,7 +280,7 @@
     width: 1px;
     height: 1.1em;
     margin-inline: 0.2rem;
-    background: rgba(255, 255, 255, 0.55);
+    background: color-mix(in srgb, var(--sz-on-accent) 55%, transparent);
     flex-shrink: 0;
   }
 }
@@ -289,7 +289,7 @@
   padding: 0.2rem .6rem;
   font-size: 1rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--sz-on-accent) 85%, transparent);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -297,8 +297,8 @@
   border-bottom: 2px solid transparent;
 
   &:hover, &.active {
-    color: #fff;
-    border-bottom-color: #fff;
+    color: var(--sz-on-accent);
+    border-bottom-color: var(--sz-on-accent);
     background: rgba(255, 255, 255, 0.15);
   }
 }
@@ -327,13 +327,13 @@
 
 .categories-bar-brands {
   background: rgba(255, 255, 255, 0.18);
-  color: #fff;
+  color: var(--sz-on-accent);
   border-radius: 6px;
   margin-inline-end: 0.5rem;
   padding: 0.25rem 0.8rem;
 
   &:hover, &.active {
-    background: #fff;
+    background: var(--sz-on-accent);
     color: var(--sz-accent-hover);
     border-bottom-color: transparent;
   }
@@ -428,7 +428,7 @@
     font-size: 1rem;
     width: 20px;
     text-align: center;
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     transition: color 0.18s ease;
   }
 
@@ -441,14 +441,14 @@
   /* Idle hover: soft branded wash, no full fill yet */
   &:hover:not(.active) {
     background: rgba(var(--sz-accent-rgb), 0.1);
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     padding-inline-start: 1.5rem;
 
     &::before { transform: scaleY(1); }
 
     .bi-chevron-left {
       transform: translateX(-3px);
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
     }
   }
 
@@ -457,19 +457,19 @@
     background: linear-gradient(90deg,
       color-mix(in srgb, var(--sz-accent), white 5%) 0%,
       color-mix(in srgb, var(--sz-accent), black 14%) 100%);
-    color: #fff;
+    color: var(--sz-on-accent);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 
     &::before {
-      background: #fff;
+      background: var(--sz-on-accent);
       transform: scaleY(1);
     }
 
-    i:first-child { color: #fff; }
+    i:first-child { color: var(--sz-on-accent); }
 
     .bi-chevron-left {
       transform: translateX(-3px);
-      color: #fff;
+      color: var(--sz-on-accent);
     }
   }
 }
@@ -488,7 +488,7 @@
   gap: 0.5rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   padding-bottom: 0.5rem;
   margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--sz-border-color);
@@ -528,7 +528,7 @@
       box-shadow: 0 4px 12px rgba(var(--sz-accent-rgb), 0.22);
     }
 
-    .mega-menu-sub-name { color: color-mix(in srgb, var(--sz-accent), black 12%); }
+    .mega-menu-sub-name { color: color-mix(in srgb, var(--sz-accent-ink), black 12%); }
   }
 }
 
@@ -622,7 +622,7 @@
       box-shadow: 0 4px 12px rgba(var(--sz-accent-rgb), 0.22);
     }
 
-    .mega-menu-brand-name { color: color-mix(in srgb, var(--sz-accent), black 12%); }
+    .mega-menu-brand-name { color: color-mix(in srgb, var(--sz-accent-ink), black 12%); }
   }
 }
 
@@ -708,7 +708,7 @@
 
   .btn-accent {
     background: var(--sz-accent);
-    color: #fff;
+    color: var(--sz-on-accent);
     border: none;
     padding-inline: 0.85rem;
 
@@ -777,7 +777,7 @@
 
 .btn-search-overlay {
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   border: none;
   border-radius: 8px;
   width: 36px;
@@ -843,13 +843,13 @@
     margin: 0;
     font-weight: 400;
     font-size: 0.9rem;
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
   }
 }
 
 .overlay-link {
   font-size: 0.78rem;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   text-decoration: none;
 
   &:hover {
@@ -860,7 +860,7 @@
 .overlay-section-title {
   font-weight: 400;
   font-size: 0.9rem;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
   margin-bottom: 0.75rem;
 }
 
@@ -929,7 +929,7 @@
 .category-chip {
   border: none;
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   padding: 0.4rem 1rem;
   border-radius: 5px;
   font-size: 0.8rem;
@@ -1077,13 +1077,13 @@
       font-size: 1.1rem;
       width: 22px;
       text-align: center;
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
       opacity: 0.7;
     }
 
     &:hover {
       background: color-mix(in srgb, var(--sz-accent) 8%, transparent);
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
       border-right-color: var(--sz-accent);
 
       i { opacity: 1; }
@@ -1091,7 +1091,7 @@
 
     &.active {
       background: color-mix(in srgb, var(--sz-accent) 12%, transparent);
-      color: var(--sz-accent);
+      color: var(--sz-accent-ink);
       font-weight: 600;
       border-right-color: var(--sz-accent);
 
@@ -1129,7 +1129,7 @@
 
   i {
     font-size: 1rem;
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
   }
 
   &:hover {
@@ -1173,14 +1173,14 @@
   padding: 2px 14px;
   border-radius: 10px;
   background: linear-gradient(135deg, var(--sz-accent), var(--sz-accent-hover));
-  color: #fff !important;
+  color: var(--sz-on-accent) !important;
   font-family: 'Inter', sans-serif;
   font-size: 1.2rem !important;
   font-weight: 700;
   letter-spacing: 0.5px;
   text-decoration: none !important;
   transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
-  box-shadow: 0 2px 8px rgba(13, 110, 253, 0.25);
+  box-shadow: 0 2px 8px rgba(var(--sz-accent-rgb), 0.25);
 
   img {
     height: 28px;
@@ -1189,7 +1189,7 @@
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(13, 110, 253, 0.35);
+    box-shadow: 0 4px 16px rgba(var(--sz-accent-rgb), 0.35);
 
     img {
       transform: rotate(-8deg) scale(1.1);
@@ -1198,7 +1198,7 @@
 
   &:active {
     transform: translateY(0);
-    box-shadow: 0 1px 4px rgba(13, 110, 253, 0.2);
+    box-shadow: 0 1px 4px rgba(var(--sz-accent-rgb), 0.2);
   }
 }
 
@@ -1345,7 +1345,7 @@
 .cart-dropdown-price {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--sz-accent);
+  color: var(--sz-accent-ink);
 }
 
 .cart-dropdown-remove {
@@ -1384,20 +1384,20 @@
   color: var(--sz-text-primary);
 
   strong {
-    color: var(--sz-accent);
+    color: var(--sz-accent-ink);
     font-size: 0.9rem;
   }
 }
 
 .cart-dropdown-btn {
   background: var(--sz-accent);
-  color: #fff;
+  color: var(--sz-on-accent);
   font-weight: 600;
   border: none;
 
   &:hover {
     background: var(--sz-accent-hover);
-    color: #fff;
+    color: var(--sz-on-accent);
   }
 }
 
@@ -1546,7 +1546,7 @@ $nav-bar-color: var(--sz-accent-hover);
   gap: 2px;
   flex: 1;
   height: 100%;
-  color: rgb(255, 255, 255);
+  color: var(--sz-on-accent);
   text-decoration: none;
   cursor: pointer;
   position: relative;
@@ -1561,7 +1561,7 @@ $nav-bar-color: var(--sz-accent-hover);
       border-radius: 50%;
 
       i {
-        color: #fff;
+        color: var(--sz-on-accent);
       }
     }
 

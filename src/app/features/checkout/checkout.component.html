@@ -369,7 +369,7 @@
 
             <div class="d-flex justify-content-between">
               <span class="fw-bold fs-6">{{ 'checkout.total' | translate }} :</span>
-              <span class="fw-bold fs-6" style="color: var(--sz-accent);">
+              <span class="fw-bold fs-6" style="color: var(--sz-accent-ink);">
                 {{ ((cartService.cartTotal$ | async) ?? 0) + shippingCost - ((cartService.promoDiscount$ | async) ?? 0) | egpCurrency }}
               </span>
             </div>

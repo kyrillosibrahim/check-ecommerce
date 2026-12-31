@@ -112,6 +112,10 @@
                 "input": "src/index.perfume.html",
                 "output": "index.html"
               },
+              "styles": [
+                "src/styles.scss",
+                "src/styles.perfume.scss"
+              ],
               "assets": [
                 {
                   "glob": "**/*",
@@ -140,6 +144,10 @@
                 "input": "src/index.perfume.html",
                 "output": "index.html"
               },
+              "styles": [
+                "src/styles.scss",
+                "src/styles.perfume.scss"
+              ],
               "assets": [
                 {
                   "glob": "**/*",
