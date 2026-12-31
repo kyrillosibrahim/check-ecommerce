@@ -444,9 +444,10 @@ router.get('/', adminAuth, async (req, res) => {
   }
 });
 
-router.delete('/', adminAuth, async (_req, res) => {
+router.delete('/', adminAuth, async (req, res) => {
   try {
-    await CustomerActivity.deleteMany({});
+    // ?site= clears one store only; without it every store is wiped (legacy).
+    await CustomerActivity.deleteMany(resolveSiteQuery(req.query.site));
     res.json({ success: true });
   } catch (err) {
     res.status(500).json({ message: err.message });
