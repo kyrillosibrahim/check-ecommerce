@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { join } from 'path';
 
 const API = 'http://localhost:3000';
-const ADMIN_KEY = 'kaf-admin-key-2026';
+// Legacy admin key from the local server's env (never hardcode it here).
+const ADMIN_KEY = process.env.ADMIN_API_KEY || '';
 const ORIGIN = 'http://localhost:4200';
 const AUTH_DIR = join(__dirname, '.auth');
 

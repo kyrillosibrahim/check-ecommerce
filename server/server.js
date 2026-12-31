@@ -1,7 +1,9 @@
 require('dotenv').config();
 
 // --- Fail fast: required secrets must be present, no hardcoded fallbacks ---
-const REQUIRED_ENV = ['JWT_SECRET', 'ADMIN_API_KEY', 'MONGODB_URI'];
+// ADMIN_API_KEY is optional now (legacy dashboard key); dashboard accounts come
+// from ADMIN_ACCOUNTS and login is disabled, not fatal, when it is missing.
+const REQUIRED_ENV = ['JWT_SECRET', 'MONGODB_URI'];
 const missingEnv = REQUIRED_ENV.filter((k) => !process.env[k]);
 if (missingEnv.length) {
   console.error(`[FATAL] Missing required environment variables: ${missingEnv.join(', ')}`);

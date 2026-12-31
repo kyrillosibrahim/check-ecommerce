@@ -4,7 +4,7 @@ const { adminAuth } = require('../middleware/auth.middleware');
 
 const router = express.Router();
 
-// All activity-log operations are dashboard-only (the dashboard sends x-admin-key).
+// All activity-log operations are dashboard-only (dashboard admin token).
 router.use(adminAuth);
 
 // GET /api/activity-logs?limit=500&username=admin
@@ -23,7 +23,9 @@ router.get('/', async (req, res) => {
 // POST /api/activity-logs
 router.post('/', async (req, res) => {
   try {
-    const { username, path, title, enteredAt, durationSeconds } = req.body || {};
+    const { path, title, enteredAt, durationSeconds } = req.body || {};
+    // Trust the signed dashboard token over the body, so one account can't log as another.
+    const username = req.user?.username || (req.body || {}).username;
     if (!username || !path || !enteredAt) {
       return res.status(400).json({ message: 'username, path, enteredAt required' });
     }

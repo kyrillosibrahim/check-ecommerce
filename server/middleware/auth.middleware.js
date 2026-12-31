@@ -1,4 +1,6 @@
+const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const { findAdminAccount, passwordVersion } = require('../utils/admin-accounts');
 
 // Secrets must come from the environment — no hardcoded fallbacks. server.js
 // validates their presence at startup (fail-fast) before any route is mounted.
@@ -40,12 +42,21 @@ function optionalAuth(req, _res, next) {
   next();
 }
 
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY;
+// Legacy shared key, accepted only while ADMIN_API_KEY is set. It shipped inside
+// the old dashboard bundle, so unset it on the host once the token-based
+// dashboard is live — that switches the key off.
+const ADMIN_API_KEY = process.env.ADMIN_API_KEY || '';
+
+function isLegacyAdminKey(key) {
+  if (!ADMIN_API_KEY || typeof key !== 'string') return false;
+  const a = Buffer.from(key);
+  const b = Buffer.from(ADMIN_API_KEY);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 /**
- * Authorizes admin-only endpoints. The dashboard authenticates client-side and
- * does not send a user JWT, so it sends a shared secret via the `x-admin-key`
- * header instead. A logged-in admin JWT (role === 'admin') is also accepted.
+ * Authorizes admin-only endpoints: a dashboard token from /api/auth/admin-login,
+ * or a customer JWT with role === 'admin'.
  */
 function adminAuth(req, res, next) {
   if (isAdminRequest(req)) return next();
@@ -53,19 +64,23 @@ function adminAuth(req, res, next) {
 }
 
 /**
- * True when the request carries the dashboard's `x-admin-key` or an admin JWT.
+ * True when the request carries an admin JWT (or the legacy `x-admin-key`).
  * Never rejects — public endpoints use it to decide what an admin may see.
  */
 function isAdminRequest(req) {
-  const key = req.headers['x-admin-key'];
-  if (key && key === ADMIN_API_KEY) return true;
+  if (isLegacyAdminKey(req.headers['x-admin-key'])) return true;
   try {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : null;
     if (token) {
       const decoded = jwt.verify(token, JWT_SECRET);
       if (decoded.role === 'admin') {
-        req.user = { id: decoded.id, phone: decoded.phone, role: decoded.role };
+        if (decoded.username) {
+          // Dashboard token: the account must still exist with the same password.
+          const account = findAdminAccount(decoded.username);
+          if (!account || decoded.pv !== passwordVersion(account)) return false;
+        }
+        req.user = { id: decoded.id, phone: decoded.phone, role: decoded.role, username: decoded.username, isOwner: !!decoded.isOwner };
         return true;
       }
     }
